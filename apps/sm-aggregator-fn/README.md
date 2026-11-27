@@ -8,8 +8,10 @@ Epica SMION-781, storia SMION-923. Sostituisce lo script locale `increment_final
 | Metodo | Route | Auth | Descrizione |
 | --- | --- | --- | --- |
 | GET | `/api/v1/health` | anonymous | Health check (sempre 200, stato nel body) |
+| POST | `/api/v1/increment/parse` | function | Anteprima del payload da aggregatore + CSV (SMION-928, da implementare) |
+| POST | `/api/v1/increment/submit` | function | Invio del payload confermato a Selfcare (SMION-928, da implementare) |
 
-`/parse` e `/submit` arrivano con SMION-928.
+Contratto: [`openapi.yaml`](./openapi.yaml), schemi zod in [`_shared/contract.ts`](./_shared/contract.ts).
 
 ## Configurazione
 
