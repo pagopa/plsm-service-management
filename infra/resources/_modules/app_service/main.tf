@@ -2,7 +2,7 @@
 
 module "azure_app_service" {
   source  = "pagopa-dx/azure-app-service/azurerm"
-  version = "~> 5.1"
+  version = "~> 6.0"
 
 
   environment = {

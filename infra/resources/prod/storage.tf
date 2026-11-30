@@ -9,6 +9,9 @@ resource "azurerm_storage_account" "storage_marco_ext_001" {
   account_tier             = "Standard"
   account_replication_type = "LRS"
 
+  # azurerm 5 cambia il default a false: qui servono container pubblici (app-io, selfcare, test-dem)
+  allow_nested_items_to_be_public = true
+
   tags = local.tags
 }
 

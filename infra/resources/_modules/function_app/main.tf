@@ -1,6 +1,6 @@
 module "azurerm_linux_function_app" {
   source  = "pagopa-dx/azure-function-app/azurerm"
-  version = "~> 7.1"
+  version = "~> 8.0"
 
   environment         = var.environment
   resource_group_name = var.resource_group_name
