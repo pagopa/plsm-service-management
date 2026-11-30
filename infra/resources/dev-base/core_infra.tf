@@ -5,7 +5,7 @@
 
 module "azure_core_infra" {
   source  = "pagopa-dx/azure-core-infra/azurerm"
-  version = "~> 8.0"
+  version = "~> 8.0.1"
 
   environment = merge(local.environment, {
     app_name        = "smcr"
