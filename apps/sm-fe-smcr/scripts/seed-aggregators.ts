@@ -93,14 +93,12 @@ async function main() {
         await tx
           .delete(aggregatorUsers)
           .where(eq(aggregatorUsers.aggregatorId, row.id));
-        await tx
-          .insert(aggregatorUsers)
-          .values(
-            aggregatorUserList.map((user) => ({
-              ...user,
-              aggregatorId: row.id,
-            })),
-          );
+        await tx.insert(aggregatorUsers).values(
+          aggregatorUserList.map((user) => ({
+            ...user,
+            aggregatorId: row.id,
+          })),
+        );
       }
 
       // Con id espliciti l'identity non avanza: la riallineo per i prossimi inserimenti dalla form
@@ -117,8 +115,39 @@ async function main() {
   }
 }
 
+/**
+ * Messaggio d'errore senza dati personali. Gli errori di query di Drizzle
+ * riportano nel messaggio la query con tutti i parametri (CF, email): qui si
+ * mostra solo l'errore di Postgres (codice, messaggio, vincolo), mai `detail`,
+ * che può contenere i valori della riga.
+ */
+function describeError(error: unknown): string {
+  const pgError = (
+    error instanceof Error && error.cause ? error.cause : error
+  ) as {
+    code?: string;
+    message?: string;
+    constraint?: string;
+    table?: string;
+  };
+  if (pgError && typeof pgError === "object" && pgError.code) {
+    return [
+      `Postgres ${pgError.code}: ${pgError.message ?? ""}`,
+      pgError.table ? `tabella ${pgError.table}` : "",
+      pgError.constraint ? `vincolo ${pgError.constraint}` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+  }
+  if (error instanceof Error && !error.message.startsWith("Failed query")) {
+    return error.message;
+  }
+  return "errore del database (dettagli omessi perché contengono dati personali)";
+}
+
 main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  process.stderr.write(`Caricamento degli aggregatori fallito: ${message}\n`);
+  process.stderr.write(
+    `Caricamento degli aggregatori fallito: ${describeError(error)}\n`,
+  );
   process.exitCode = 1;
 });
