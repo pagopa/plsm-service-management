@@ -30,3 +30,10 @@ resource "azurerm_storage_container" "crm_diagnostics" {
   storage_account_id    = azurerm_storage_account.diagnostics_storage.id
   container_access_type = "private"
 }
+
+# Log diagnostici della aggregator function (DIAGNOSTIC_LOGGING_ENABLED), SMION-923
+resource "azurerm_storage_container" "aggr_diagnostics" {
+  name                  = "aggr-diagnostics"
+  storage_account_id    = azurerm_storage_account.diagnostics_storage.id
+  container_access_type = "private"
+}

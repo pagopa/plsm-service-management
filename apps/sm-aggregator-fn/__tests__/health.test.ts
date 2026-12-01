@@ -22,6 +22,7 @@ describe("health", () => {
     expect(res.jsonBody).toMatchObject({
       status: "healthy",
       incrementMode: "mock",
+      diagnosticLogging: false,
     });
     expect(JSON.stringify(res.jsonBody)).not.toContain("chiave-segreta");
   });
@@ -50,5 +51,18 @@ describe("health", () => {
       invalidConfig: ["AGGREGATOR_INCREMENT_MODE"],
     });
     expect(JSON.stringify(res.jsonBody)).not.toContain("chiave-segreta");
+  });
+
+  it("riporta il logging diagnostico attivo senza esporre la connection string", async () => {
+    process.env = {
+      ...originalEnv,
+      SELC_AGGREGATION_INCREMENT_URL: "https://example.test/increment",
+      SELC_AGGREGATION_INCREMENT_API_KEY: "chiave-segreta",
+      DIAGNOSTIC_LOGGING_ENABLED: "true",
+      DIAGNOSTIC_STORAGE_CONNECTION_STRING: "conn-segreta",
+    };
+    const res = await handler(request, context);
+    expect(res.jsonBody).toMatchObject({ diagnosticLogging: true });
+    expect(JSON.stringify(res.jsonBody)).not.toContain("conn-segreta");
   });
 });

@@ -1,6 +1,6 @@
 # =============================================================================
 # AUTO-GENERATED — NON modificare manualmente.
-# Generato il: 2026-09-24 15:36
+# Generato il: 2026-12-01 11:39
 # Per aggiornare: python3 infra/scripts/generate_locals.py --env prod
 # =============================================================================
 
@@ -41,6 +41,11 @@ data "azurerm_key_vault_secret" "dynamics_base_url_uat" {
 
 data "azurerm_key_vault_secret" "dynamics_url_contacts_uat" {
   name         = "dynamics-url-contacts-uat"
+  key_vault_id = module.azure_core_infra.common_key_vault.id
+}
+
+data "azurerm_key_vault_secret" "fa_aggregator_api_key_aggregation_increment" {
+  name         = "fa-aggregator-api-key-aggregation-increment"
   key_vault_id = module.azure_core_infra.common_key_vault.id
 }
 
