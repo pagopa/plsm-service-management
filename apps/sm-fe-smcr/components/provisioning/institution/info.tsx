@@ -25,16 +25,22 @@ import {
   Locate,
   Mail,
   MapPin,
+  PencilIcon,
+  SaveIcon,
   Settings,
+  XIcon,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Dispatch,
   FormEvent,
+  KeyboardEvent,
   SetStateAction,
   useActionState,
   useCallback,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -42,6 +48,13 @@ import { toast } from "sonner";
 import ConfirmChanges from "./confirm-changes";
 import InfoItem, { editableFieldValue } from "./info-item";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  getInstitutionFieldErrors,
+  institutionEditableFieldsSchema,
+  InstitutionEditableField,
+  InstitutionEditableFields,
+} from "@/lib/validations/institution.schema";
 
 type Props = {
   institutions: Array<Institution>;
@@ -78,37 +91,46 @@ function resolveProduct(
 }
 
 const editableFields: Array<{
-  field: string;
+  field: InstitutionEditableField;
   label: string;
-  source?: "product";
 }> = [
-  {
-    field: "description",
-    label: "Ente",
-  },
-  {
-    field: "zipCode",
-    label: "ZIP",
-  },
-  {
-    field: "digitalAddress",
-    label: "PEC",
-  },
-  {
-    field: "address",
-    label: "Indirizzo",
-  },
-  {
-    field: "origin",
-    label: "Origin",
-    source: "product",
-  },
-  {
-    field: "originId",
-    label: "Origin ID",
-    source: "product",
-  },
+  { field: "description", label: "Ente" },
+  { field: "zipCode", label: "ZIP" },
+  { field: "digitalAddress", label: "PEC" },
+  { field: "address", label: "Indirizzo" },
+  { field: "origin", label: "Origin" },
+  { field: "originId", label: "Origin ID" },
 ];
+
+type FieldErrors = Partial<Record<InstitutionEditableField, string>>;
+
+function getOriginalValues(
+  institution: Institution | null,
+  product: Product | null,
+): InstitutionEditableFields {
+  return {
+    description: editableFieldValue(institution?.description),
+    zipCode: editableFieldValue(institution?.zipCode),
+    digitalAddress: editableFieldValue(institution?.digitalAddress),
+    address: editableFieldValue(institution?.address),
+    origin: editableFieldValue(product?.origin),
+    originId: editableFieldValue(product?.originId),
+  };
+}
+
+function getChanges(
+  original: InstitutionEditableFields,
+  values: InstitutionEditableFields,
+) {
+  return editableFields.flatMap(({ field, label }) => {
+    const oldValue = original[field];
+    const newValue = editableFieldValue(values[field]);
+
+    if (oldValue === newValue) return [];
+
+    return [{ field, label, oldValue, newValue }];
+  });
+}
 
 export default function InstitutionInfo({
   institutions,
@@ -125,6 +147,7 @@ export default function InstitutionInfo({
   });
 
   const valuesFromStore = useInstitutionStore((state) => state.values);
+  const resetStoreValues = useInstitutionStore((state) => state.resetValues);
 
   const institutionFromQuery = searchParams.get("institution");
   const productFromQuery = searchParams.get("product");
@@ -139,6 +162,8 @@ export default function InstitutionInfo({
   );
   const [confirmChangesDialogOpen, setConfigChangesDialogOpen] =
     useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const [state, action] = useActionState(
     isPNPG ? updatePnpgInstitutionAction : updateOverviewInstitutionAction,
@@ -146,11 +171,71 @@ export default function InstitutionInfo({
   );
   const [isPending, startTransition] = useTransition();
 
+  const originalValues = useMemo(
+    () => getOriginalValues(currentInstitution, currentProduct),
+    [currentInstitution, currentProduct],
+  );
+  const changes = useMemo(
+    () => getChanges(originalValues, valuesFromStore),
+    [originalValues, valuesFromStore],
+  );
+
+  function startEditing() {
+    resetStoreValues(originalValues);
+    setFieldErrors({});
+    setIsEditing(true);
+  }
+
+  function cancelEditing() {
+    if (isPending) return;
+
+    resetStoreValues(originalValues);
+    setFieldErrors({});
+    setConfigChangesDialogOpen(false);
+    setIsEditing(false);
+  }
+
+  function handleSave() {
+    if (!canEditInstitution || !isEditing || isPending) return;
+
+    const validation =
+      institutionEditableFieldsSchema.safeParse(valuesFromStore);
+
+    if (!validation.success) {
+      setFieldErrors(getInstitutionFieldErrors(validation.error));
+      toast.error("Alcuni campi non sono validi. Correggili e riprova.");
+      return;
+    }
+
+    setFieldErrors({});
+    // Salva i valori normalizzati (trim) così diff e invio coincidono.
+    resetStoreValues(validation.data);
+
+    if (getChanges(originalValues, validation.data).length === 0) {
+      toast.info("Nessuna modifica da salvare.");
+      setIsEditing(false);
+      return;
+    }
+
+    setConfigChangesDialogOpen(true);
+  }
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    handleSave();
+  }
 
-    if (canEditInstitution) {
-      setConfigChangesDialogOpen(true);
+  function onKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    // Esc annulla l'editing solo dagli input: le select e il modale gestiscono
+    // già Esc per chiudere il proprio popup.
+    if (
+      event.key === "Escape" &&
+      isEditing &&
+      !confirmChangesDialogOpen &&
+      event.target instanceof HTMLInputElement
+    ) {
+      event.preventDefault();
+      cancelEditing();
     }
   }
 
@@ -184,6 +269,32 @@ export default function InstitutionInfo({
     }
   }, []);
 
+  // Dopo il salvataggio la action invalida la pagina e arrivano nuovi dati:
+  // riallinea ente e prodotto selezionati alle istanze aggiornate.
+  const currentSelectionRef = useRef({
+    institutionId: currentInstitution?.id ?? null,
+    product: currentProduct,
+  });
+  currentSelectionRef.current = {
+    institutionId: currentInstitution?.id ?? null,
+    product: currentProduct,
+  };
+
+  useEffect(() => {
+    const { institutionId, product } = currentSelectionRef.current;
+    const institution = resolveInstitution(institutions, institutionId);
+    const sameOnboarding = institution?.onboarding.find(
+      (item) =>
+        item.productId === product?.productId &&
+        item.tokenId === product?.tokenId,
+    );
+
+    setCurrentInstitution(institution);
+    setCurrentProduct(
+      sameOnboarding ?? resolveProduct(institution, product?.productId ?? null),
+    );
+  }, [institutions]);
+
   useEffect(() => {
     if (!currentInstitution?.id || !currentProduct?.productId) {
       return;
@@ -214,14 +325,40 @@ export default function InstitutionInfo({
   ]);
 
   useEffect(() => {
+    if (state.success) {
+      toast.success("Dati dell'ente aggiornati con successo.");
+      setConfigChangesDialogOpen(false);
+      setFieldErrors({});
+      setIsEditing(false);
+      return;
+    }
+
     if (!state.errors) return;
 
-    toast.error(state.errors.root ?? "Controlla i dati inseriti e riprova.");
+    const { root, ...serverFieldErrors } = state.errors;
+    const knownFieldErrors = Object.fromEntries(
+      Object.entries(serverFieldErrors).filter(([field]) =>
+        editableFields.some((item) => item.field === field),
+      ),
+    ) as FieldErrors;
+
+    if (Object.keys(knownFieldErrors).length > 0) {
+      setFieldErrors(knownFieldErrors);
+      setConfigChangesDialogOpen(false);
+    }
+
+    toast.error(root ?? "Controlla i dati inseriti e riprova.");
   }, [state]);
 
   if (!institutions || institutions.length < 1) {
     return <div>Not found</div>;
   }
+
+  const editableItemProps = (field: InstitutionEditableField) => ({
+    isEditable: canEditInstitution,
+    isEditing,
+    error: fieldErrors[field],
+  });
 
   return (
     <section className="w-full flex flex-col gap-4">
@@ -231,12 +368,14 @@ export default function InstitutionInfo({
           currentInstitution={currentInstitution}
           setCurrentInstitution={setCurrentInstitution}
           onUpdateProduct={(product) => setCurrentProduct(product)}
+          disabled={isEditing}
         />
 
         <ProductSelect
           products={currentInstitution?.onboarding}
           currentProduct={currentProduct}
           setCurrentProduct={setCurrentProduct}
+          disabled={isEditing}
         />
         {currentProduct?.status === "DELETED" && (
           <Badge
@@ -269,22 +408,73 @@ export default function InstitutionInfo({
 
       <form
         onSubmit={onSubmit}
-        className="bg-neutral-50 border border-neutral-100 rounded-xl p-4 grid grid-cols-5 gap-4"
+        onKeyDown={onKeyDown}
+        noValidate
+        className={cn(
+          "bg-neutral-50 border border-neutral-100 rounded-xl p-4 grid grid-cols-5 gap-4",
+          isEditing && "border-pagopa-primary/40",
+        )}
       >
-        {canEditInstitution && <input type="submit" hidden />}
+        {canEditInstitution && (
+          <div className="col-span-5 flex items-center justify-end gap-2 -mb-2">
+            {isEditing ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="size-8"
+                  onClick={cancelEditing}
+                  disabled={isPending}
+                  aria-label="Annulla modifiche"
+                  title="Annulla modifiche (Esc)"
+                >
+                  <XIcon className="size-4" />
+                </Button>
+                <Button
+                  type="submit"
+                  variant="pagopaprimary"
+                  size="icon"
+                  className="size-8"
+                  disabled={isPending}
+                  aria-label="Salva modifiche"
+                  title="Salva modifiche"
+                >
+                  {isPending ? (
+                    <LoaderCircleIcon className="size-4 animate-spin" />
+                  ) : (
+                    <SaveIcon className="size-4" />
+                  )}
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="size-8"
+                onClick={startEditing}
+                aria-label="Modifica dati ente"
+                title="Modifica dati ente"
+              >
+                <PencilIcon className="size-4" />
+              </Button>
+            )}
+          </div>
+        )}
         <InfoItem
           name="description"
           label="Ente"
           value={currentInstitution?.description}
           className="col-span-2"
-          isEditable={canEditInstitution}
+          {...editableItemProps("description")}
           icon={<Landmark className="size-4 mr-2 text-muted-foreground" />}
         />
         <InfoItem
           name="zipCode"
           label="ZIP"
           value={currentInstitution?.zipCode}
-          isEditable={canEditInstitution}
+          {...editableItemProps("zipCode")}
           icon={<ClipboardList className="size-4 mr-2 text-muted-foreground" />}
         />
 
@@ -309,21 +499,21 @@ export default function InstitutionInfo({
           label="PEC"
           value={currentInstitution?.digitalAddress}
           className="col-span-2"
-          isEditable={canEditInstitution}
+          {...editableItemProps("digitalAddress")}
           icon={<Mail className="size-4 mr-2 text-muted-foreground" />}
         />
         <InfoItem
           name="address"
           label="Indirizzo"
           value={currentInstitution?.address}
-          isEditable={canEditInstitution}
+          {...editableItemProps("address")}
           icon={<MapPin className="size-4 mr-2 text-muted-foreground" />}
         />
         <InfoItem
           name="origin"
           label="Origin"
           value={currentProduct?.origin || ""}
-          isEditable={canEditInstitution}
+          {...editableItemProps("origin")}
           options={apiOriginValues}
           icon={<Locate className="size-4 mr-2 text-muted-foreground" />}
         />
@@ -331,7 +521,7 @@ export default function InstitutionInfo({
           name="originId"
           label="Origin ID"
           value={currentProduct?.originId || ""}
-          isEditable={canEditInstitution}
+          {...editableItemProps("originId")}
           icon={<Fingerprint className="size-4 mr-2 text-muted-foreground" />}
         />
         {currentInstitution?.paymentServiceProvider && (
@@ -399,22 +589,10 @@ export default function InstitutionInfo({
               const formData = new FormData();
               formData.append("redirect", redirectUrl);
               formData.append("institutionId", currentInstitution?.id || "");
-              formData.append(
-                "address",
-                editableFieldValue(valuesFromStore.address),
-              );
-              formData.append(
-                "description",
-                editableFieldValue(valuesFromStore.description),
-              );
-              formData.append(
-                "digitalAddress",
-                editableFieldValue(valuesFromStore.digitalAddress),
-              );
-              formData.append(
-                "zipCode",
-                editableFieldValue(valuesFromStore.zipCode),
-              );
+              formData.append("address", valuesFromStore.address);
+              formData.append("description", valuesFromStore.description);
+              formData.append("digitalAddress", valuesFromStore.digitalAddress);
+              formData.append("zipCode", valuesFromStore.zipCode);
               formData.append("sendToQueue", String(sendToQueue));
               formData.append("onboarding", currentProduct?.tokenId || "");
               formData.append(
@@ -425,11 +603,11 @@ export default function InstitutionInfo({
                     vatNumber: item.billing?.vatNumber as string,
                     origin:
                       item.productId === currentProduct?.productId
-                        ? editableFieldValue(valuesFromStore.origin)
+                        ? valuesFromStore.origin
                         : (item.origin as string),
                     originId:
                       item.productId === currentProduct?.productId
-                        ? editableFieldValue(valuesFromStore.originId)
+                        ? valuesFromStore.originId
                         : (item.originId as string),
                   })) || [],
                 ),
@@ -437,37 +615,7 @@ export default function InstitutionInfo({
 
               startTransition(() => action(formData));
             }}
-            changes={editableFields
-              .map((item) => {
-                const source =
-                  item.source === "product"
-                    ? currentProduct
-                    : currentInstitution;
-                const oldValue = editableFieldValue(
-                  (source as unknown as Record<string, string> | null)?.[
-                    item.field
-                  ],
-                );
-                const newValue = editableFieldValue(
-                  (valuesFromStore as unknown as Record<string, string>)[
-                    item.field
-                  ],
-                );
-
-                if (!oldValue && !newValue) {
-                  return undefined;
-                }
-
-                if (oldValue !== newValue) {
-                  return {
-                    field: item.field,
-                    label: item.label,
-                    oldValue,
-                    newValue,
-                  };
-                }
-              })
-              .filter((item) => !!item)}
+            changes={changes}
           />
         )}
       </form>
@@ -484,13 +632,15 @@ function InstitutionSelect({
   currentInstitution,
   setCurrentInstitution,
   onUpdateProduct = () => {},
+  disabled = false,
 }: {
   institutions: Array<Institution>;
   currentInstitution: Institution | null;
   setCurrentInstitution: Dispatch<SetStateAction<Institution | null>>;
   onUpdateProduct: (product: Product) => void;
+  disabled?: boolean;
 }) {
-  const isInteractive = institutions.length > 1;
+  const isInteractive = institutions.length > 1 && !disabled;
 
   return (
     <Select
@@ -533,13 +683,15 @@ function ProductSelect({
   currentProduct,
   setCurrentProduct,
   isPending = false,
+  disabled = false,
 }: {
   products?: Array<Product>;
   currentProduct: Product | null;
   setCurrentProduct: Dispatch<SetStateAction<Product | null>>;
   isPending?: boolean;
+  disabled?: boolean;
 }) {
-  const isInteractive = products.length > 1;
+  const isInteractive = products.length > 1 && !disabled;
 
   return (
     <Select

@@ -14,8 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CheckIcon, CopyIcon, PencilIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { CheckIcon, CopyIcon } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +38,8 @@ type Props = {
   value?: string;
   valueClassName?: string;
   isEditable?: boolean;
+  isEditing?: boolean;
+  error?: string;
   isCopyable?: boolean;
   options?: ReadonlyArray<string>;
   icon?: React.ReactNode;
@@ -49,6 +51,8 @@ export default function InfoItem({
   value,
   valueClassName,
   isEditable = false,
+  isEditing = false,
+  error,
   className,
   children,
   isCopyable = false,
@@ -57,187 +61,140 @@ export default function InfoItem({
   ...props
 }: Props) {
   const id = useId();
+  const errorId = `${id}-error`;
+  const showInput = isEditable && isEditing;
 
   return (
     <div className={cn("flex flex-col gap-1", className)} {...props}>
       <Label
         htmlFor={id}
-        className="text-muted-foreground text-xs flex flex-row items-center"
+        className={cn(
+          "text-muted-foreground text-xs flex flex-row items-center",
+          showInput && error && "text-destructive",
+        )}
       >
         {label}
         {icon}
       </Label>
 
-      {children || (
-        <InfoItemContent
-          name={name}
-          value={value}
-          valueClassName={valueClassName}
-          isEditable={isEditable}
-          isCopyable={isCopyable}
-          options={options}
-        />
+      {children ||
+        (showInput ? (
+          <InfoItemInput
+            id={id}
+            name={name}
+            options={options}
+            error={error}
+            errorId={errorId}
+          />
+        ) : (
+          <InfoItemValue
+            value={value}
+            valueClassName={valueClassName}
+            isCopyable={isCopyable}
+          />
+        ))}
+
+      {showInput && error && (
+        <p id={errorId} role="alert" className="text-destructive text-xs">
+          {error}
+        </p>
       )}
     </div>
   );
 }
 
-function InfoItemContent({
+function InfoItemInput({
+  id,
   name,
-  value,
-  valueClassName,
-  isEditable = false,
-  isCopyable = false,
   options,
+  error,
+  errorId,
 }: {
+  id: string;
   name: string;
-  value?: string;
-  valueClassName?: string;
-  isEditable?: boolean;
-  isCopyable?: boolean;
   options?: ReadonlyArray<string>;
+  error?: string;
+  errorId: string;
 }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [mouseDownOnCheck, setMouseDownOnCheck] = useState(false);
   const updateValue = useInstitutionStore((state) => state.updateValue);
-  const values = useInstitutionStore((state) => state.values);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [isCopyConfirmed, setIsCopyConfirmed] = useState(false);
-
-  useEffect(() => {
-    if (isCopyConfirmed) {
-      setTimeout(() => {
-        setIsCopyConfirmed(false);
-      }, 2000);
-    }
-  }, [isCopyConfirmed]);
-
-  useEffect(() => {
-    updateValue(name, editableFieldValue(value));
-  }, [updateValue, name, value]);
-
-  useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isEditing]);
-
-  function handleFocusLoss() {
-    if (mouseDownOnCheck) return;
-    setIsEditing(false);
-  }
-
-  const storedValue = editableFieldValue(
-    values[name as InstitutionStoreValues] ?? value,
+  const storedValue = useInstitutionStore(
+    (state) => state.values[name as InstitutionStoreValues] ?? "",
   );
+  const invalidProps = error
+    ? { "aria-invalid": true, "aria-describedby": errorId }
+    : {};
 
-  if (isEditable && isEditing && options) {
-    const currentValue = storedValue;
-    const availableOptions = options.includes(currentValue)
+  if (options) {
+    const availableOptions = options.includes(storedValue)
       ? options
-      : [...options, currentValue].filter(Boolean);
+      : [...options, storedValue].filter(Boolean);
 
     return (
-      <div className="inline-flex items-center">
-        <button ref={buttonRef} type="submit" className="hidden" />
-
-        <Select
-          value={currentValue}
-          onValueChange={(newValue) => {
-            updateValue(name, newValue);
-          }}
+      <Select
+        value={storedValue}
+        onValueChange={(newValue) => updateValue(name, newValue)}
+      >
+        <SelectTrigger
+          id={id}
+          className="h-9 w-full bg-white"
+          {...invalidProps}
         >
-          <SelectTrigger className="h-8 w-full border-none shadow-none focus-visible:ring-0 px-0">
-            <SelectValue placeholder={name} />
-          </SelectTrigger>
+          <SelectValue placeholder="Seleziona" />
+        </SelectTrigger>
 
-          <SelectContent>
-            {availableOptions.map((option) => (
-              <SelectItem key={option} value={option}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Button
-          variant="ghost"
-          size="sm"
-          type="button"
-          className="size-8"
-          onClick={() => {
-            setIsEditing(false);
-            buttonRef.current?.click();
-          }}
-        >
-          <CheckIcon className="size-3.5 opacity-60" />
-        </Button>
-      </div>
-    );
-  }
-
-  if (isEditable && isEditing) {
-    return (
-      <div className="inline-flex">
-        <button ref={buttonRef} type="submit" className="hidden" />
-
-        <Input
-          ref={inputRef}
-          onBlur={() => handleFocusLoss()}
-          defaultValue={storedValue}
-          className="h-fit text-base! p-0 *:ring-0 focus-visible:border-none focus-visible:ring-0 border-none! w-full rounded-none shadow-none"
-          placeholder={EMPTY_FIELD_PLACEHOLDER}
-          onChange={(event) => {
-            updateValue(name, event.target.value);
-          }}
-        />
-
-        <Button
-          variant="ghost"
-          size="sm"
-          type="button"
-          className="size-8"
-          onMouseDown={() => setMouseDownOnCheck(true)}
-          onMouseUp={() => {
-            setMouseDownOnCheck(false);
-          }}
-          onClick={() => {
-            if (buttonRef.current) {
-              buttonRef.current.click();
-            }
-          }}
-        >
-          <CheckIcon className="size-3.5 opacity-60" />
-        </Button>
-      </div>
+        <SelectContent>
+          {availableOptions.map((option) => (
+            <SelectItem key={option} value={option}>
+              {option}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     );
   }
 
   return (
-    <div className={cn("inline-flex items-center gap-2 group min-h-8 h-fit")}>
+    <Input
+      id={id}
+      name={name}
+      value={storedValue}
+      className="h-9 bg-white"
+      placeholder={EMPTY_FIELD_PLACEHOLDER}
+      onChange={(event) => updateValue(name, event.target.value)}
+      {...invalidProps}
+    />
+  );
+}
+
+function InfoItemValue({
+  value,
+  valueClassName,
+  isCopyable = false,
+}: {
+  value?: string;
+  valueClassName?: string;
+  isCopyable?: boolean;
+}) {
+  const [isCopyConfirmed, setIsCopyConfirmed] = useState(false);
+  const displayValue = editableFieldValue(value);
+
+  useEffect(() => {
+    if (!isCopyConfirmed) return;
+
+    const timeout = setTimeout(() => setIsCopyConfirmed(false), 2000);
+    return () => clearTimeout(timeout);
+  }, [isCopyConfirmed]);
+
+  return (
+    <div className={cn("inline-flex items-center gap-2 group min-h-9 h-fit")}>
       <span
         className={cn(
           "w-full",
-          storedValue ? valueClassName : "text-muted-foreground",
+          displayValue ? valueClassName : "text-muted-foreground",
         )}
       >
-        {displayedFieldValue(storedValue)}
+        {displayedFieldValue(displayValue)}
       </span>
-
-      {isEditable && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8"
-          type="button"
-          onClick={() => {
-            setIsEditing(true);
-          }}
-        >
-          <PencilIcon className="size-3.5 opacity-60" />
-        </Button>
-      )}
 
       {isCopyable && !isCopyConfirmed && (
         <Button
@@ -246,7 +203,7 @@ function InfoItemContent({
           className="size-8"
           type="button"
           onClick={() => {
-            navigator.clipboard.writeText(storedValue);
+            navigator.clipboard.writeText(displayValue);
             setIsCopyConfirmed(true);
             toast.success("Copiato negli appunti");
           }}
