@@ -214,3 +214,20 @@ signature:
   __local: yaml_signature_func
   DSS_API_BASE_URL: "http://dss-api-dem.northeurope.azurecontainer.io:8080"
   MAX_FILE_SIZE_BYTES: "10485760"
+
+# ─── Aggregator Function (SMION-923) ──────────────────────────────────────────
+# Increment degli enti aggregati verso Selfcare. Si parte in mock: l'invio reale
+# a Selfcare si attiva passando AGGREGATOR_INCREMENT_MODE a "live".
+# Log diagnostici su plsmpitdiagst001/aggr-diagnostics, attivi solo con
+# DIAGNOSTIC_LOGGING_ENABLED=true (come la CRM function).
+
+aggregator_func:
+  __local: yaml_aggregator_func
+  SELC_AGGREGATION_INCREMENT_URL: "https://api.selfcare.pagopa.it/external/internal/v1/onboarding/aggregation/increment"
+  SELC_AGGREGATION_INCREMENT_API_KEY: "kv:fa_aggregator_api_key_aggregation_increment"
+  AGGREGATOR_INCREMENT_MODE: "mock"
+  DIAGNOSTIC_LOGGING_ENABLED: "false"
+  DIAGNOSTIC_STORAGE_CONNECTION_STRING: "kv:diagnostics_storage_connection_string"
+  DIAGNOSTIC_STORAGE_CONTAINER: "aggr-diagnostics"
+  NODE_ENV: "production"
+  WEBSITE_RUN_FROM_PACKAGE: "1"

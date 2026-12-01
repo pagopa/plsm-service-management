@@ -1,6 +1,6 @@
 # =============================================================================
 # AUTO-GENERATED — NON modificare manualmente.
-# Generato il: 2026-11-20 21:43
+# Generato il: 2026-12-01 11:39
 # Per aggiornare: python3 infra/scripts/generate_locals.py --env prod
 # =============================================================================
 
@@ -327,6 +327,25 @@ locals {
   yaml_signature_func_slot_app_settings = local.yaml_signature_func_app_settings
 
   yaml_signature_func_sticky_app_setting_names = []
+
+  # ────────────────────────────────────────────────────────────
+  # aggregator_func
+  # ────────────────────────────────────────────────────────────
+
+  yaml_aggregator_func_app_settings = {
+    SELC_AGGREGATION_INCREMENT_URL       = "https://api.selfcare.pagopa.it/external/internal/v1/onboarding/aggregation/increment"
+    SELC_AGGREGATION_INCREMENT_API_KEY   = data.azurerm_key_vault_secret.fa_aggregator_api_key_aggregation_increment.value
+    AGGREGATOR_INCREMENT_MODE            = "mock"
+    DIAGNOSTIC_LOGGING_ENABLED           = "false"
+    DIAGNOSTIC_STORAGE_CONNECTION_STRING = data.azurerm_key_vault_secret.diagnostics_storage_connection_string.value
+    DIAGNOSTIC_STORAGE_CONTAINER         = "aggr-diagnostics"
+    NODE_ENV                             = "production"
+    WEBSITE_RUN_FROM_PACKAGE             = "1"
+  }
+
+  yaml_aggregator_func_slot_app_settings = local.yaml_aggregator_func_app_settings
+
+  yaml_aggregator_func_sticky_app_setting_names = []
 
   # ────────────────────────────────────────────────────────────────
   # Metadati ambiente

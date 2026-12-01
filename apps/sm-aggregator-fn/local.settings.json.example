@@ -5,6 +5,9 @@
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "SELC_AGGREGATION_INCREMENT_URL": "https://api.selfcare.pagopa.it/external/internal/v1/onboarding/aggregation/increment",
     "SELC_AGGREGATION_INCREMENT_API_KEY": "mock-locale",
-    "AGGREGATOR_INCREMENT_MODE": "mock"
+    "AGGREGATOR_INCREMENT_MODE": "mock",
+    "DIAGNOSTIC_LOGGING_ENABLED": "false",
+    "DIAGNOSTIC_STORAGE_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "DIAGNOSTIC_STORAGE_CONTAINER": "aggr-diagnostics"
   }
 }

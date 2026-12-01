@@ -4,11 +4,14 @@ import type {
   InvocationContext,
 } from "@azure/functions";
 import { ConfigError, loadConfig } from "../_shared/config";
+import { isDiagnosticEnabled } from "../_shared/diagnosticLogger";
 
 export type HealthResponse = {
   status: "healthy" | "degraded";
   timestamp: string;
   incrementMode?: "mock" | "live";
+  /** true se DIAGNOSTIC_LOGGING_ENABLED è attivo (sessioni su aggr-diagnostics) */
+  diagnosticLogging: boolean;
   missingConfig?: string[];
   invalidConfig?: string[];
 };
@@ -31,6 +34,7 @@ export async function handler(
       status: "healthy",
       timestamp,
       incrementMode: config.incrementMode,
+      diagnosticLogging: isDiagnosticEnabled(),
     };
     return { status: 200, jsonBody: body };
   } catch (error) {
@@ -44,6 +48,7 @@ export async function handler(
     const body: HealthResponse = {
       status: "degraded",
       timestamp,
+      diagnosticLogging: isDiagnosticEnabled(),
       missingConfig,
       invalidConfig,
     };
