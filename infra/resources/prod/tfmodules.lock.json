@@ -118,5 +118,11 @@
     "version": "3.1.0",
     "name": "unknown",
     "source": "https://registry.terraform.io/modules/pagopa-dx/azure-merge-roles/azurerm/3.1.0"
+  },
+  "aggregator_function.azurerm_linux_function_app": {
+    "hash": "feb0510c1fd029ac29c3916c9867c5a7cb5e7c5fb442240f64056714e59f7c69",
+    "version": "unknown",
+    "name": "unknown",
+    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-function-app/azurerm/8.0.0"
   }
 }

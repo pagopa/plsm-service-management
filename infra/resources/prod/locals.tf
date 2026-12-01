@@ -75,6 +75,10 @@ locals {
   signature_func_app_settings      = local.yaml_signature_func_app_settings
   signature_slot_func_app_settings = local.yaml_signature_func_slot_app_settings
 
+  # 10. Aggregator Function (SMION-923)
+  aggregator_func_app_settings      = local.yaml_aggregator_func_app_settings
+  aggregator_slot_func_app_settings = local.yaml_aggregator_func_slot_app_settings
+
 
   # OLD HARDCODED CONFIGURATION (COMMENTED OUT FOR REFERENCE)
   # crm_func_app_settings = {

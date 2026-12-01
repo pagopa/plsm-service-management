@@ -8,10 +8,9 @@ on:
         type: choice
         required: true
         default: "app-dev"
-        # SMION-923: per ora la function esiste solo in dev. app-prod si aggiunge
-        # insieme all'infra prod (plsm-p-itn-fn-rg-01 / plsm-p-itn-aggregator-func-01).
         options:
           - app-dev
+          - app-prod
       use_staging_slot:
         description: True if artifact should be deployed to staging slot
         type: boolean
@@ -42,10 +41,18 @@ jobs:
     steps:
       - name: Set environment-specific variables
         id: set-vars
+        env:
+          TARGET_ENV: ${{ inputs.environment }}
         run: |
-          echo "resource_group_name=plsm-d-itn-apps-rg-01" >> "$GITHUB_OUTPUT"
-          echo "function_app_name=plsm-d-itn-aggregator-func-01" >> "$GITHUB_OUTPUT"
-          echo "runner_label=dev" >> "$GITHUB_OUTPUT"
+          if [ "$TARGET_ENV" = "app-prod" ]; then
+            echo "resource_group_name=plsm-p-itn-fn-rg-01" >> "$GITHUB_OUTPUT"
+            echo "function_app_name=plsm-p-itn-aggregator-func-01" >> "$GITHUB_OUTPUT"
+            echo "runner_label=prod" >> "$GITHUB_OUTPUT"
+          else
+            echo "resource_group_name=plsm-d-itn-apps-rg-01" >> "$GITHUB_OUTPUT"
+            echo "function_app_name=plsm-d-itn-aggregator-func-01" >> "$GITHUB_OUTPUT"
+            echo "runner_label=dev" >> "$GITHUB_OUTPUT"
+          fi
 
   deploy:
     needs: resolve-env
