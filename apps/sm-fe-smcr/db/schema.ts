@@ -13,6 +13,7 @@ import {
   primaryKey,
   unique,
   check,
+  varchar,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -23,10 +24,7 @@ export const permissionStatus = pgEnum("permission_status", [
   "active",
   "archived",
 ]);
-export const teamStatus = pgEnum("team_status", [
-  "active",
-  "inactive",
-]);
+export const teamStatus = pgEnum("team_status", ["active", "inactive"]);
 
 export const amaAccess = pgTable("ama_access", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -183,5 +181,78 @@ export const teams = pgTable(
   (table) => [
     unique("teams_name_key").on(table.name),
     unique("teams_slug_key").on(table.slug),
+  ],
+);
+
+// ─── Enti aggregatori (SMION-920, epica SMION-781) ───────────────────────────
+// Versione su DB di AGGREGATORS_DATABASE di config_increment.py. Le legge e le
+// scrive solo il FE (form 922, selezione 921, raccordo 932): la function
+// sm-aggregator-fn riceve l'aggregatore nella richiesta di /parse.
+
+export const aggregators = pgTable(
+  "aggregators",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    description: text().notNull(),
+    taxCode: varchar("tax_code", { length: 11 }).notNull(),
+    institutionType: text("institution_type").notNull(),
+    origin: text().notNull(),
+    originId: text("origin_id").notNull(),
+    address: text().notNull(),
+    city: text().notNull(),
+    zipCode: varchar("zip_code", { length: 5 }).notNull(),
+    county: varchar({ length: 2 }).notNull(),
+    country: varchar({ length: 2 }).default("IT").notNull(),
+    digitalAddress: text("digital_address").notNull(),
+    istatCode: varchar("istat_code", { length: 6 }).notNull(),
+    // 6 caratteri (codice univoco ufficio PA, es. MIM) o 7 (codice SDI dei GPU)
+    recipientCode: varchar("recipient_code", { length: 7 }).notNull(),
+    vatNumber: varchar("vat_number", { length: 11 }).notNull(),
+    // Override manuale: il controllo vero è a runtime con l'API Selfcare (SMION-921)
+    hasDoubleProfile: boolean("has_double_profile").default(false).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`now()`)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    unique("aggregators_tax_code_key").on(table.taxCode),
+    check(
+      "aggregators_recipient_code_length_check",
+      sql`char_length(${table.recipientCode}) BETWEEN 6 AND 7`,
+    ),
+  ],
+);
+
+export const aggregatorUsers = pgTable(
+  "aggregator_users",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    aggregatorId: integer("aggregator_id")
+      .notNull()
+      .references(() => aggregators.id, { onDelete: "cascade" }),
+    taxCode: varchar("tax_code", { length: 16 }).notNull(),
+    name: text().notNull(),
+    surname: text().notNull(),
+    email: text().notNull(),
+    role: text().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`now()`)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    unique("aggregator_users_aggregator_tax_code_key").on(
+      table.aggregatorId,
+      table.taxCode,
+    ),
+    check(
+      "aggregator_users_role_check",
+      sql`${table.role} IN ('MANAGER', 'DELEGATE')`,
+    ),
   ],
 );
