@@ -1,26 +1,26 @@
 {
   "auth_function.azurerm_linux_function_app": {
-    "hash": "8271a85cfa51a9f41e4c9647cb179a6d7cf6d69833234415451179b2a4a9348c",
+    "hash": "feb0510c1fd029ac29c3916c9867c5a7cb5e7c5fb442240f64056714e59f7c69",
     "version": "unknown",
     "name": "unknown",
-    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-function-app/azurerm/7.1.1"
+    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-function-app/azurerm/8.0.0"
   },
   "azure_fe_app_service_smcr.azure_app_service": {
-    "hash": "0a2876b61564b68e3c6e096c10834c8d154db6726bab965c2b0dbc2895c0166c",
+    "hash": "f6a1907310ab8448893056188dd4c6ebc651c8ff68e53dbaaed139374b5c843c",
     "version": "unknown",
     "name": "unknown",
-    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-app-service/azurerm/5.1.0"
+    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-app-service/azurerm/6.0.0"
   },
   "postgres_apps.postgres": {
-    "hash": "9777adb9f883f60142c4607a503d2500f6b179356bb63ee75c442caf938a9a49",
-    "version": "1.0.7",
-    "name": "azure_postgres_server",
-    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-postgres-server/azurerm/1.0.7"
+    "hash": "a1e01dc79abb470222284bb00fa9b8024b887b90ff16d5e0fa5f2a2a91b145bd",
+    "version": "6.1.1",
+    "name": "unknown",
+    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-postgres-server/azurerm/6.1.1"
   },
   "aggregator_function.azurerm_linux_function_app": {
-    "hash": "8271a85cfa51a9f41e4c9647cb179a6d7cf6d69833234415451179b2a4a9348c",
+    "hash": "feb0510c1fd029ac29c3916c9867c5a7cb5e7c5fb442240f64056714e59f7c69",
     "version": "unknown",
     "name": "unknown",
-    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-function-app/azurerm/7.1.1"
+    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-function-app/azurerm/8.0.0"
   }
 }
