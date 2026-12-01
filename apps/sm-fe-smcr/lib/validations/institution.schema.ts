@@ -2,7 +2,11 @@ import z from "zod";
 
 export const institutionEditableFieldsSchema = z.object({
   description: z.string().trim().min(1, "Il nome dell'ente è obbligatorio."),
-  address: z.string().trim().min(1, "L'indirizzo è obbligatorio."),
+  address: z
+    .string()
+    .trim()
+    .min(1, "L'indirizzo è obbligatorio.")
+    .min(5, "L'indirizzo deve contenere almeno 5 caratteri."),
   zipCode: z
     .string()
     .trim()
