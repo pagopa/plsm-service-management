@@ -91,6 +91,13 @@ describe("normalizeAggregatorsJson", () => {
     expect(at(list, 0).id).toBe(3);
   });
 
+  it("usa la chiave come id anche se il valore ne contiene un altro", () => {
+    const list = aggregatorListInputSchema.parse(
+      normalizeAggregatorsJson({ "3": { ...base, id: 2 } }),
+    );
+    expect(at(list, 0).id).toBe(3);
+  });
+
   it("lascia invariata una lista", () => {
     expect(normalizeAggregatorsJson(example)).toBe(example);
   });

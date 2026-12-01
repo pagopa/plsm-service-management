@@ -109,7 +109,8 @@ export function normalizeAggregatorsJson(raw: unknown): unknown {
   }
   return Object.entries(raw as Record<string, unknown>).map(([key, value]) =>
     value && typeof value === "object" && !Array.isArray(value)
-      ? { id: key, ...(value as Record<string, unknown>) }
+      ? // La chiave vince su un eventuale id interno, come da contratto
+        { ...(value as Record<string, unknown>), id: key }
       : value,
   );
 }
