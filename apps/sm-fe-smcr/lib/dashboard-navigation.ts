@@ -62,6 +62,11 @@ export const dashboardNavigation: DashboardNavigationSection[] = [
             permission: "firma.io.read",
           },
           {
+            label: "Reinvio notifica IO",
+            href: "/dashboard/firma-con-io/reinvio-notifica",
+            permission: "firma.io.read",
+          },
+          {
             label: "Firme per ente",
             href: "/dashboard/firme-per-ente",
             permission: "firma.ente.read",
