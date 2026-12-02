@@ -1,6 +1,6 @@
 # =============================================================================
 # AUTO-GENERATED — NON modificare manualmente.
-# Generato il: 2026-11-20 21:43
+# Generato il: 2026-12-02 11:45
 # Per aggiornare: python3 infra/scripts/generate_locals.py --env prod
 # =============================================================================
 
@@ -139,6 +139,7 @@ locals {
     FE_SMCR_API_KEY_FIRMA_CON_IO_SIGNER_ID                = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_signer_id.value
     FE_SMCR_API_KEY_INSTITUTION_UAT                       = data.azurerm_key_vault_secret.fe_smcr_api_key_institution_uat.value
     FE_SMCR_API_KEY_CERTIFICATI                           = data.azurerm_key_vault_secret.fe_smcr_api_key_certificati.value
+    FE_SMCR_API_KEY_FIRMA_CON_IO_OUTCOME_NOTIFICATION     = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_outcome_notification.value
     WEBHOOK_MANUAL_STORAGE                                = data.azurerm_key_vault_secret.fe_smcr_webhook_manual_storage.value
     STORAGE_TOKEN                                         = data.azurerm_key_vault_secret.fe_smcr_storage_token.value
     DB_HOST                                               = data.azurerm_key_vault_secret.db_host.value
@@ -212,6 +213,7 @@ locals {
     FE_SMCR_API_KEY_FIRMA_CON_IO_SIGNER_ID                = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_signer_id.value
     FE_SMCR_API_KEY_INSTITUTION_UAT                       = data.azurerm_key_vault_secret.fe_smcr_api_key_institution_uat.value
     FE_SMCR_API_KEY_CERTIFICATI                           = data.azurerm_key_vault_secret.fe_smcr_api_key_certificati.value
+    FE_SMCR_API_KEY_FIRMA_CON_IO_OUTCOME_NOTIFICATION     = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_outcome_notification.value
     WEBHOOK_MANUAL_STORAGE                                = data.azurerm_key_vault_secret.fe_smcr_webhook_manual_storage.value
     STORAGE_TOKEN                                         = data.azurerm_key_vault_secret.fe_smcr_storage_token.value
     DB_HOST                                               = data.azurerm_key_vault_secret.db_host.value
@@ -327,6 +329,25 @@ locals {
   yaml_signature_func_slot_app_settings = local.yaml_signature_func_app_settings
 
   yaml_signature_func_sticky_app_setting_names = []
+
+  # ────────────────────────────────────────────────────────────
+  # aggregator_func
+  # ────────────────────────────────────────────────────────────
+
+  yaml_aggregator_func_app_settings = {
+    SELC_AGGREGATION_INCREMENT_URL       = "https://api.selfcare.pagopa.it/external/internal/v1/onboarding/aggregation/increment"
+    SELC_AGGREGATION_INCREMENT_API_KEY   = data.azurerm_key_vault_secret.fa_aggregator_api_key_aggregation_increment.value
+    AGGREGATOR_INCREMENT_MODE            = "mock"
+    DIAGNOSTIC_LOGGING_ENABLED           = "false"
+    DIAGNOSTIC_STORAGE_CONNECTION_STRING = data.azurerm_key_vault_secret.diagnostics_storage_connection_string.value
+    DIAGNOSTIC_STORAGE_CONTAINER         = "aggr-diagnostics"
+    NODE_ENV                             = "production"
+    WEBSITE_RUN_FROM_PACKAGE             = "1"
+  }
+
+  yaml_aggregator_func_slot_app_settings = local.yaml_aggregator_func_app_settings
+
+  yaml_aggregator_func_sticky_app_setting_names = []
 
   # ────────────────────────────────────────────────────────────────
   # Metadati ambiente

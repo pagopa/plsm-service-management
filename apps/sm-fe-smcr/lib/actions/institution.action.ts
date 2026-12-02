@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import z from "zod";
 import { getCurrentPermissionCodes } from "@/lib/auth/dashboard-access";
 import { requireServerSession } from "@/lib/auth/server";
@@ -9,43 +9,48 @@ import {
   updateInstitutionInfoPNPG,
 } from "../services/institution.service";
 import { sendQueueMessage } from "../services/product.service";
+import { institutionEditableFieldsSchema } from "../validations/institution.schema";
 
-const updateInstitutionSchema = z.object({
-  redirect: z.string().nonempty(),
-  institutionId: z.string().nonempty(),
-  address: z.string().nonempty(),
-  description: z.string().nonempty(),
-  digitalAddress: z.string(),
-  zipCode: z.string().nonempty(),
-  // Alcuni enti hanno origin/originId anche a livello top-level per refusi
-  // storici: li accettiamo senza usarli, i valori validi stanno in onboardings.
-  origin: z.string().optional(),
-  originId: z.string().optional(),
-  sendToQueue: z.string().transform((v) => v === "true"),
-  onboarding: z.string().optional().nullable(),
-  onboardings: z.preprocess(
-    (value) => {
-      if (typeof value !== "string") return value;
+const updateInstitutionSchema = institutionEditableFieldsSchema
+  .pick({
+    address: true,
+    description: true,
+    digitalAddress: true,
+    zipCode: true,
+  })
+  .extend({
+    redirect: z.string().nonempty(),
+    institutionId: z.string().nonempty(),
+    // Alcuni enti hanno origin/originId anche a livello top-level per refusi
+    // storici: li accettiamo senza usarli, i valori validi stanno in onboardings.
+    origin: z.string().optional(),
+    originId: z.string().optional(),
+    sendToQueue: z.string().transform((v) => v === "true"),
+    onboarding: z.string().optional().nullable(),
+    onboardings: z.preprocess(
+      (value) => {
+        if (typeof value !== "string") return value;
 
-      try {
-        return JSON.parse(value);
-      } catch {
-        return undefined;
-      }
-    },
-    z.array(
-      z.object({
-        productId: z.string().nonempty(),
-        vatNumber: z.string().optional(),
-        origin: z.string().optional(),
-        originId: z.string().optional(),
-      }),
+        try {
+          return JSON.parse(value);
+        } catch {
+          return undefined;
+        }
+      },
+      z.array(
+        z.object({
+          productId: z.string().nonempty(),
+          vatNumber: z.string().optional(),
+          origin: z.string().optional(),
+          originId: z.string().optional(),
+        }),
+      ),
     ),
-  ),
-});
+  });
 
 export type UpdateInstitutionFormState = {
   errors?: Record<string, string>;
+  success?: boolean;
 };
 
 type InstitutionScope = "overview" | "pnpg";
@@ -144,7 +149,9 @@ async function updateInstitutionFor(
     await sendQueueMessage(validation.data.onboarding);
   }
 
-  redirect(returnUrl);
+  revalidatePath(new URL(returnUrl, "https://app.invalid").pathname);
+
+  return { success: true };
 }
 
 export async function updateOverviewInstitutionAction(

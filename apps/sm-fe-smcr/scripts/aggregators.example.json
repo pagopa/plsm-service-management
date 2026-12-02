@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "description": "Ente Pubblico di Prova",
+    "taxCode": "00000000001",
+    "institutionType": "PA",
+    "origin": "IPA",
+    "originId": "e_prova",
+    "address": "Via di Prova 1",
+    "city": "Roma",
+    "zipCode": "00100",
+    "county": "RM",
+    "country": "IT",
+    "digitalAddress": "ente.prova@pec.example.it",
+    "istatCode": "058091",
+    "recipientCode": "ABC123",
+    "vatNumber": "00000000001",
+    "users": [
+      {
+        "taxCode": "PRVMRA80A01H501X",
+        "name": "Mario",
+        "surname": "Prova",
+        "email": "mario.prova@example.it",
+        "role": "MANAGER"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "description": "Gestore di Prova S.r.l.",
+    "taxCode": "00000000002",
+    "institutionType": "GPU",
+    "origin": "SELC",
+    "originId": "00000000002",
+    "address": "Via di Test 2",
+    "city": "Milano",
+    "zipCode": "20100",
+    "county": "MI",
+    "country": "IT",
+    "digitalAddress": "gestore.prova@pec.example.it",
+    "istatCode": "015146",
+    "recipientCode": "ABCD123",
+    "vatNumber": "00000000002",
+    "hasDoubleProfile": true,
+    "users": [
+      {
+        "taxCode": "TSTLRA85B41F205Y",
+        "name": "Laura",
+        "surname": "Test",
+        "email": "laura.test@example.it",
+        "role": "MANAGER"
+      },
+      {
+        "taxCode": "TSTGPP90C01F205Z",
+        "name": "Giuseppe",
+        "surname": "Test",
+        "email": "giuseppe.test@example.it",
+        "role": "DELEGATE"
+      }
+    ]
+  }
+]

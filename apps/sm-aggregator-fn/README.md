@@ -18,6 +18,27 @@ Epica SMION-781, storia SMION-923. Sostituisce lo script locale `increment_final
 | `SELC_AGGREGATION_INCREMENT_URL` | Endpoint Selfcare `onboarding/aggregation/increment` |
 | `SELC_AGGREGATION_INCREMENT_API_KEY` | Da Key Vault (`fa-aggregator-api-key-aggregation-increment`) |
 | `AGGREGATOR_INCREMENT_MODE` | `mock` (default, dev e locale) o `live` (solo prod) |
+| `DIAGNOSTIC_LOGGING_ENABLED` | `true` per scrivere ogni operazione su Blob Storage (default spento) |
+| `DIAGNOSTIC_STORAGE_CONNECTION_STRING` | Da Key Vault (`diagnostics-storage-connection-string`, storage `plsmpitdiagst001`) |
+| `DIAGNOSTIC_STORAGE_CONTAINER` | `aggr-diagnostics` |
+
+## Log diagnostici
+
+Stesso modello della CRM function (`crm-diagnostics`). Con `DIAGNOSTIC_LOGGING_ENABLED=true` ogni operazione
+apre una sessione (`_shared/diagnosticLogger.ts`), accumula gli eventi (input, chiamate a Selfcare, esiti, errori)
+e a fine operazione la scrive in `aggr-diagnostics/{YYYY}/{MM}/{DD}/{operazione}-{sessionId}.json`.
+
+- La scrittura non blocca mai la risposta: se lo storage fallisce resta solo un errore nei log.
+- Chiavi e token vengono oscurati; email, nomi e codici fiscali mascherati (primi caratteri visibili).
+- Si accende e si spegne cambiando l'app setting, senza rideploy. L'health riporta `diagnosticLogging`.
+- In dev lo storage diagnostico non c'è: il flag resta spento.
+
+```ts
+const session = createDiagnosticSession("submit", input, config.incrementMode);
+addDiagnosticEvent(session, { step: "selfcareIncrement", status: "ok", data: { status: 200 }, durationMs });
+finishDiagnosticSession(session, result);
+await writeDiagnosticSession(session); // no-op se il flag è spento
+```
 
 ## Sviluppo locale
 

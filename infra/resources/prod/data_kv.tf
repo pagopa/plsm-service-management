@@ -1,6 +1,6 @@
 # =============================================================================
 # AUTO-GENERATED — NON modificare manualmente.
-# Generato il: 2026-09-24 15:36
+# Generato il: 2026-12-02 11:45
 # Per aggiornare: python3 infra/scripts/generate_locals.py --env prod
 # =============================================================================
 
@@ -44,6 +44,11 @@ data "azurerm_key_vault_secret" "dynamics_url_contacts_uat" {
   key_vault_id = module.azure_core_infra.common_key_vault.id
 }
 
+data "azurerm_key_vault_secret" "fa_aggregator_api_key_aggregation_increment" {
+  name         = "fa-aggregator-api-key-aggregation-increment"
+  key_vault_id = module.azure_core_infra.common_key_vault.id
+}
+
 data "azurerm_key_vault_secret" "fe_cert_api_key" {
   name         = "fe-cert-api-key"
   key_vault_id = module.azure_core_infra.common_key_vault.id
@@ -51,6 +56,11 @@ data "azurerm_key_vault_secret" "fe_cert_api_key" {
 
 data "azurerm_key_vault_secret" "fe_smcr_api_key_certificati" {
   name         = "fe-smcr-api-key-certificati"
+  key_vault_id = module.azure_core_infra.common_key_vault.id
+}
+
+data "azurerm_key_vault_secret" "fe_smcr_api_key_firma_con_io_outcome_notification" {
+  name         = "fe-smcr-api-key-firma-con-io-outcome-notification"
   key_vault_id = module.azure_core_infra.common_key_vault.id
 }
 
