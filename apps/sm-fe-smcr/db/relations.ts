@@ -18,4 +18,13 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.teams.id.through(r.teamPermissions.teamId),
     }),
   },
+  aggregators: {
+    users: r.many.aggregatorUsers(),
+  },
+  aggregatorUsers: {
+    aggregator: r.one.aggregators({
+      from: r.aggregatorUsers.aggregatorId,
+      to: r.aggregators.id,
+    }),
+  },
 }));

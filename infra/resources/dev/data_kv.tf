@@ -1,6 +1,6 @@
 # =============================================================================
 # AUTO-GENERATED — NON modificare manualmente.
-# Generato il: 2026-11-26 08:33
+# Generato il: 2026-12-02 11:45
 # Per aggiornare: python3 infra/scripts/generate_locals.py --env dev
 # =============================================================================
 
@@ -36,6 +36,11 @@ data "azurerm_key_vault_secret" "fe_smcr_api_key_certificati" {
 
 data "azurerm_key_vault_secret" "fe_smcr_api_key_firma_con_io" {
   name         = "fe-smcr-api-key-firma-con-io"
+  key_vault_id = data.azurerm_key_vault.common_kv.id
+}
+
+data "azurerm_key_vault_secret" "fe_smcr_api_key_firma_con_io_outcome_notification" {
+  name         = "fe-smcr-api-key-firma-con-io-outcome-notification"
   key_vault_id = data.azurerm_key_vault.common_kv.id
 }
 
