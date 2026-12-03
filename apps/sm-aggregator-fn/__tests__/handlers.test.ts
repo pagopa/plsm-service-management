@@ -92,6 +92,10 @@ describe("POST /increment/parse", () => {
     ["con aggregatore non JSON", { aggregator: "{" }],
     ["con aggregatore incompleto", { aggregator: JSON.stringify({ id: "1" }) }],
     ["con doubleProfile non booleano", { doubleProfile: "forse" }],
+    [
+      "con origin diverso da IPA e SELC",
+      { aggregator: JSON.stringify({ ...aggregator, origin: "MIM" }) },
+    ],
   ])("risponde 400 INVALID_REQUEST %s", async (_name, override) => {
     const res = await parseHandler(
       formRequest({ ...valid(), ...override }),
@@ -260,7 +264,17 @@ describe("POST /increment/submit", () => {
       context(),
     );
     expect(res.status).toBe(400);
-    expect(res.jsonBody).toMatchObject({ error: "INVALID_REQUEST" });
+    expect(res.jsonBody).toMatchObject({
+      error: "INVALID_REQUEST",
+      details: {
+        issues: [
+          {
+            path: ["payload", "aggregates", 0, "taxCode"],
+            message: "Codice Fiscale non valido",
+          },
+        ],
+      },
+    });
   });
 
   it("risponde 500 se manca la configurazione, senza chiamare Selfcare", async () => {
@@ -273,6 +287,7 @@ describe("POST /increment/submit", () => {
       fetchImpl,
     );
     expect(res.status).toBe(500);
+    expect(res.jsonBody).toMatchObject({ error: "CONFIGURATION_ERROR" });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

@@ -25,7 +25,7 @@ export const AggregatorSchema = z.object({
   description: z.string().min(1),
   taxCode: z.string().min(1),
   institutionType: z.string().min(1), // es. "PA", "GPU"
-  origin: z.string().min(1), // "IPA" per il MIM, "SELC" per gli altri
+  origin: z.enum(["IPA", "SELC"]), // "IPA" per il MIM, "SELC" per gli altri
   originId: z.string().min(1),
   address: z.string().min(1),
   city: z.string().min(1),
@@ -185,6 +185,8 @@ export const ERROR_CODES = {
   SELC_INCREMENT_FAILED: 502,
   /** 504: Selfcare non ha risposto entro il timeout. */
   SELC_INCREMENT_TIMEOUT: 504,
+  /** 500: configurazione della function non valida, nessuna chiamata a Selfcare. */
+  CONFIGURATION_ERROR: 500,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

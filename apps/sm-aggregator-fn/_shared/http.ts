@@ -15,11 +15,19 @@ export function errorResponse(
   return { status: ERROR_CODES[error], jsonBody: body };
 }
 
-/** Messaggi zod senza valori: solo percorso e problema. */
+export type ValidationIssue = {
+  path: Array<string | number>;
+  message: string;
+};
+
+/** Problemi zod senza valori: solo percorso (strutturato) e messaggio. */
 export function zodIssues(
   issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>,
-): string[] {
-  return issues.map(
-    (issue) => `${issue.path.map(String).join(".")}: ${issue.message}`,
-  );
+): ValidationIssue[] {
+  return issues.map((issue) => ({
+    path: issue.path.map((key) =>
+      typeof key === "number" ? key : String(key),
+    ),
+    message: issue.message,
+  }));
 }

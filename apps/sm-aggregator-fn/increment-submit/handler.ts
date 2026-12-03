@@ -95,7 +95,7 @@ async function submit(
       error: message,
     });
     context.error(`submit: ${message}`);
-    return { status: 500, jsonBody: { error: "CONFIGURATION_ERROR", message } };
+    return errorResponse("CONFIGURATION_ERROR", message);
   }
 
   const started = Date.now();
