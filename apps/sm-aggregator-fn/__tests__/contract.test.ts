@@ -41,7 +41,7 @@ const payload = {
   users: aggregator.users,
   aggregates: [
     {
-      taxCode: "11111111111",
+      taxCode: "11111111115",
       vatNumber: "",
       address: "Via Aggregato 2",
       digitalAddress: "aggregato@pec.example",

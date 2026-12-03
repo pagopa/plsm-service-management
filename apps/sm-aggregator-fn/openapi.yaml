@@ -13,16 +13,27 @@ info:
     4. La function invia il payload a Selfcare (`onboarding/aggregation/increment`).
 
     ## Regole di /parse
-    - CSV in utf-8 (BOM accettato), intestazioni e valori con trim, colonne senza intestazione ignorate.
+    - CSV in utf-8 (BOM accettato), separatore `,` oppure `;` (riconosciuto dall'intestazione),
+      intestazioni e valori con trim, colonne senza intestazione ignorate, righe vuote saltate.
     - Colonne obbligatorie: vedi `CSV_COLUMNS` in `_shared/contract.ts`; in più `Cod IPA` se l'aggregatore ha `origin: IPA` (MIM).
     - Deduplica per `Codice Fiscale`: resta la prima occorrenza.
     - Righe con campi obbligatori vuoti scartate ed elencate in `invalidRows` (numero di riga e campi mancanti).
+    - `Codice Fiscale` validato: 11 cifre oppure 16 caratteri (persona fisica, omocodie comprese), con carattere
+      di controllo corretto, portato in maiuscolo. Le righe con CF non valido (es. 10 cifre per lo zero iniziale
+      perso da Excel) sono scartate ed elencate in `invalidRows.invalidFields`, senza il valore.
+    - Il FE mostra all'operatore le righe in `invalidRows` perché le corregga nel file e lo ricarichi.
+      `/submit` rifiuta comunque un payload con un CF non valido.
     - Aggregatore con `origin: IPA` (MIM): negli aggregati `originId = Cod IPA` e `origin = IPA`; per gli altri
       `originId = Codice Fiscale` e `origin = SELC`.
 
     ## Modalità
     `AGGREGATOR_INCREMENT_MODE=mock` (dev): `/submit` non chiama Selfcare e risponde `status: MOCKED`.
-    `live` solo in prod.
+    Con `AGGREGATOR_MOCK_OUTCOME=failure` o `timeout` simula `SELC_INCREMENT_FAILED` o `SELC_INCREMENT_TIMEOUT`.
+    `live` solo in prod: timeout della chiamata a Selfcare `SELC_INCREMENT_TIMEOUT_MS` (default 120000).
+
+    ## Log diagnostici
+    Con `DIAGNOSTIC_LOGGING_ENABLED=true` ogni chiamata a `/parse` e `/submit` viene scritta, mascherata,
+    nel container `aggr-diagnostics` (vedi README).
 
     ## Autenticazione
     `authLevel: function`: header `x-functions-key`. La chiave sta nel Key Vault e la usa solo il server del FE.
@@ -129,7 +140,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "504":
-          description: "`SELC_INCREMENT_TIMEOUT`"
+          description: "`SELC_INCREMENT_TIMEOUT`: esito incerto, verificare su Selfcare prima di rinviare"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: "`CONFIGURATION_ERROR`: configurazione della function mancante o non valida (nessun invio)"
           content:
             application/json:
               schema:
@@ -266,7 +283,15 @@ components:
             type: object
             properties:
               row: { type: integer, description: Numero di riga nel file (intestazione = 1) }
-              missingFields: { type: array, items: { type: string } }
+              missingFields: { type: array, items: { type: string }, description: Colonne obbligatorie vuote }
+              invalidFields:
+                type: array
+                description: Valori presenti ma non validi (il valore non viene restituito)
+                items:
+                  type: object
+                  properties:
+                    field: { type: string, example: Codice Fiscale }
+                    reason: { type: string, enum: [TAX_CODE_FORMAT, TAX_CODE_CHECKSUM] }
 
     SubmitRequest:
       type: object

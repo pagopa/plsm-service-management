@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTaxCode } from "./taxCode";
 
 /**
  * Contratto di /parse e /submit (SMION-928), condiviso con il raccordo FE (SMION-932).
@@ -42,7 +43,7 @@ export const AggregatorSchema = z.object({
 // ─── Payload verso Selfcare ──────────────────────────────────────────────────
 
 export const AggregateSchema = z.object({
-  taxCode: z.string(),
+  taxCode: z.string().refine(isValidTaxCode, "Codice Fiscale non valido"),
   vatNumber: z.string(),
   address: z.string(),
   digitalAddress: z.string(),
@@ -131,7 +132,15 @@ export const ParseFieldsSchema = z.object({
 export const InvalidRowSchema = z.object({
   /** Numero di riga nel file, intestazione = riga 1. */
   row: z.number().int().positive(),
-  missingFields: z.array(z.string()).min(1),
+  /** Colonne obbligatorie vuote. */
+  missingFields: z.array(z.string()),
+  /** Valori presenti ma non validi; il valore non viene restituito. */
+  invalidFields: z.array(
+    z.object({
+      field: z.string(),
+      reason: z.enum(["TAX_CODE_FORMAT", "TAX_CODE_CHECKSUM"]),
+    }),
+  ),
 });
 
 export const ParseResponseSchema = z.object({
