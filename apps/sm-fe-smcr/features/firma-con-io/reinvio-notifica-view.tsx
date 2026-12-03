@@ -30,6 +30,8 @@ const ReinvioNotificaSchema = z.object({
 type ReinvioNotificaForm = z.infer<typeof ReinvioNotificaSchema>;
 
 const errorMessages: Record<OutcomeNotificationErrorCode, string> = {
+  operator_not_authorized:
+    "Non hai i permessi per inviare manualmente le notifiche di firma.",
   bad_request: "Richiesta in stato non valido o notifica già inviata.",
   unauthorized: "Autenticazione fallita.",
   forbidden:

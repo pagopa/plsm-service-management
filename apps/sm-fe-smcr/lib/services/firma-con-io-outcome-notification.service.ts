@@ -2,13 +2,17 @@
 
 import { z } from "zod";
 import { serverEnv } from "@/config/env";
+import { hasCurrentPermission } from "@/lib/auth/dashboard-access";
 import { logServerError } from "@/lib/logger/logger.server.helpers";
 
 const OutcomeNotificationResponseSchema = z.object({
   io_message_id: z.string(),
 });
 
+const REQUIRED_PERMISSION = "firma.io.read";
+
 export type OutcomeNotificationErrorCode =
+  | "operator_not_authorized"
   | "bad_request"
   | "unauthorized"
   | "forbidden"
@@ -43,11 +47,23 @@ export async function sendSignatureOutcomeNotification(
     return { ok: false, error: "bad_request" };
   }
 
+  try {
+    if (!(await hasCurrentPermission(REQUIRED_PERMISSION))) {
+      return { ok: false, error: "operator_not_authorized" };
+    }
+  } catch (error) {
+    logServerError(
+      error,
+      "sendSignatureOutcomeNotification - permission check error",
+    );
+    return { ok: false, error: "internal_error" };
+  }
+
   const apiKey = serverEnv.FE_SMCR_API_KEY_FIRMA_CON_IO_OUTCOME_NOTIFICATION;
 
   try {
     const response = await fetch(
-      `https://api.io.italia.it/api/v1/sign/operational/signature-requests/${encodeURIComponent(id)}/outcome-notification`,
+      `https://api.io.pagopa.it/api/v1/sign/operational/signature-requests/${encodeURIComponent(id)}/outcome-notification`,
       {
         method: "POST",
         headers: {
