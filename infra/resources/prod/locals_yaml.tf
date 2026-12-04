@@ -1,6 +1,6 @@
 # =============================================================================
 # AUTO-GENERATED — NON modificare manualmente.
-# Generato il: 2026-12-01 11:39
+# Generato il: 2026-12-02 11:45
 # Per aggiornare: python3 infra/scripts/generate_locals.py --env prod
 # =============================================================================
 
@@ -139,6 +139,7 @@ locals {
     FE_SMCR_API_KEY_FIRMA_CON_IO_SIGNER_ID                = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_signer_id.value
     FE_SMCR_API_KEY_INSTITUTION_UAT                       = data.azurerm_key_vault_secret.fe_smcr_api_key_institution_uat.value
     FE_SMCR_API_KEY_CERTIFICATI                           = data.azurerm_key_vault_secret.fe_smcr_api_key_certificati.value
+    FE_SMCR_API_KEY_FIRMA_CON_IO_OUTCOME_NOTIFICATION     = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_outcome_notification.value
     WEBHOOK_MANUAL_STORAGE                                = data.azurerm_key_vault_secret.fe_smcr_webhook_manual_storage.value
     STORAGE_TOKEN                                         = data.azurerm_key_vault_secret.fe_smcr_storage_token.value
     DB_HOST                                               = data.azurerm_key_vault_secret.db_host.value
@@ -212,6 +213,7 @@ locals {
     FE_SMCR_API_KEY_FIRMA_CON_IO_SIGNER_ID                = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_signer_id.value
     FE_SMCR_API_KEY_INSTITUTION_UAT                       = data.azurerm_key_vault_secret.fe_smcr_api_key_institution_uat.value
     FE_SMCR_API_KEY_CERTIFICATI                           = data.azurerm_key_vault_secret.fe_smcr_api_key_certificati.value
+    FE_SMCR_API_KEY_FIRMA_CON_IO_OUTCOME_NOTIFICATION     = data.azurerm_key_vault_secret.fe_smcr_api_key_firma_con_io_outcome_notification.value
     WEBHOOK_MANUAL_STORAGE                                = data.azurerm_key_vault_secret.fe_smcr_webhook_manual_storage.value
     STORAGE_TOKEN                                         = data.azurerm_key_vault_secret.fe_smcr_storage_token.value
     DB_HOST                                               = data.azurerm_key_vault_secret.db_host.value
