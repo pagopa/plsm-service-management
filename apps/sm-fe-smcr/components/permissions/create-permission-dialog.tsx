@@ -46,7 +46,8 @@ export function CreatePermissionDialog() {
     setIsSubmitting(true);
 
     try {
-      const formData = new FormData(event.currentTarget);
+      const form = event.currentTarget;
+      const formData = new FormData(form);
       const response = await fetch("/api/permissions", {
         body: JSON.stringify({
           code: formData.get("code"),
@@ -66,7 +67,7 @@ export function CreatePermissionDialog() {
         );
       }
 
-      event.currentTarget.reset();
+      form.reset();
       setOpen(false);
       router.refresh();
     } catch (submissionError) {

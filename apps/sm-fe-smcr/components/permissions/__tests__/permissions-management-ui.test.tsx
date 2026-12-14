@@ -76,13 +76,28 @@ describe("Permissions management UI", () => {
     expect(mockRefresh).not.toHaveBeenCalled();
   });
 
-  // TODO: Fix CreatePermissionDialog.handleSubmit in a separate change.
-  // React clears event.currentTarget before the POST resolves, so reset() throws
-  // even when creation succeeds. Capture the form before the first await and
-  // use it for both FormData and reset(). Then replace this it.todo with a test
-  // that mocks a successful POST and verifies the dialog closes and router.refresh()
-  // is called exactly once.
-  it.todo("closes the create dialog and refreshes the list after creating a permission");
+  it("closes the create dialog and refreshes the list after creating a permission", async () => {
+    const user = userEvent.setup();
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 201,
+      json: async () => ({ data: permission }),
+    });
+    render(<PermissionsListView canManage permissions={[]} />);
+
+    await user.click(screen.getByRole("button", { name: createLabel }));
+    const dialog = within(screen.getByRole("dialog", { name: createLabel }));
+    await user.type(dialog.getByLabelText("Nome"), permission.name);
+    await user.type(dialog.getByLabelText("Codice"), permission.code);
+    await user.click(dialog.getByRole("button", { name: createLabel }));
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      "/api/permissions",
+      expect.objectContaining({ method: "POST" }),
+    );
+    await waitFor(() => expect(mockRefresh).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("dialog", { name: createLabel })).toBeNull();
+  });
 
   it("does not send an archive request when the user cancels", async () => {
     const user = userEvent.setup();
