@@ -1,11 +1,12 @@
 import "server-only";
 
-import { asc, eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { serverEnv } from "@/config/env";
 import { getDb } from "@/db";
-import { aggregators } from "@/db/schema";
+import { aggregators, aggregatorUsers } from "@/db/schema";
+import type { AggregatorFormValues } from "@/lib/aggregators/schema";
 import logger from "@/lib/logger/logger.server";
 import { logServerError } from "@/lib/logger/logger.server.helpers";
 
@@ -22,15 +23,20 @@ export type AggregatorOption = Pick<
   "id" | "description"
 >;
 
+export type AggregatorUser = Pick<
+  typeof aggregatorUsers.$inferSelect,
+  "taxCode" | "name" | "surname" | "email" | "role"
+>;
+
 export async function readAggregatorOptions(): Promise<{
   data: AggregatorOption[] | null;
   error: string | null;
 }> {
   try {
-    const data = await getDb()
-      .select({ id: aggregators.id, description: aggregators.description })
-      .from(aggregators)
-      .orderBy(asc(aggregators.description));
+    const data = await getDb().query.aggregators.findMany({
+      columns: { id: true, description: true },
+      orderBy: { description: "asc" },
+    });
 
     return { data, error: null };
   } catch (error) {
@@ -40,6 +46,154 @@ export async function readAggregatorOptions(): Promise<{
       error: "Impossibile caricare gli enti aggregatori.",
     };
   }
+}
+
+export type AggregatorDetail = Omit<
+  typeof aggregators.$inferSelect,
+  "hasDoubleProfile" | "createdAt" | "updatedAt"
+> & { users: AggregatorUser[] };
+
+export async function readAggregators(): Promise<{
+  data: AggregatorDetail[] | null;
+  error: string | null;
+}> {
+  try {
+    const data = await getDb().query.aggregators.findMany({
+      columns: { hasDoubleProfile: false, createdAt: false, updatedAt: false },
+      with: {
+        users: {
+          columns: {
+            taxCode: true,
+            name: true,
+            surname: true,
+            email: true,
+            role: true,
+          },
+          orderBy: { id: "asc" },
+        },
+      },
+      orderBy: { description: "asc" },
+    });
+
+    return { data, error: null };
+  } catch (error) {
+    logServerError(error, "readAggregators - database error");
+    return {
+      data: null,
+      error: "Impossibile caricare gli enti aggregatori.",
+    };
+  }
+}
+
+export type SaveAggregatorErrorCode =
+  | "tax_code_taken"
+  | "aggregator_not_found"
+  | "internal_error";
+
+export type SaveAggregatorResult =
+  | { ok: true; id: number }
+  | { ok: false; error: SaveAggregatorErrorCode };
+
+export async function createAggregator(
+  input: AggregatorFormValues,
+): Promise<SaveAggregatorResult> {
+  const { users, ...fields } = input;
+
+  try {
+    const id = await getDb().transaction(async (tx) => {
+      const [row] = await tx
+        .insert(aggregators)
+        .values(fields)
+        .returning({ id: aggregators.id });
+
+      if (!row) {
+        throw new Error("Insert dell'aggregatore senza id restituito");
+      }
+
+      await tx
+        .insert(aggregatorUsers)
+        .values(users.map((user) => ({ ...user, aggregatorId: row.id })));
+
+      return row.id;
+    });
+
+    logger.info(
+      {
+        info: { event: "aggregators.created", metadata: { aggregatorId: id } },
+      },
+      "createAggregator - completed",
+    );
+    return { ok: true, id };
+  } catch (error) {
+    return toSaveError(error, "createAggregator - database error");
+  }
+}
+
+/** Aggiorna l'anagrafica e sostituisce gli utenti; has_double_profile resta invariato. */
+export async function updateAggregator(
+  aggregatorId: number,
+  input: AggregatorFormValues,
+): Promise<SaveAggregatorResult> {
+  const { users, ...fields } = input;
+
+  try {
+    const updated = await getDb().transaction(async (tx) => {
+      const [row] = await tx
+        .update(aggregators)
+        .set({ ...fields, updatedAt: sql`now()` })
+        .where(eq(aggregators.id, aggregatorId))
+        .returning({ id: aggregators.id });
+
+      if (!row) {
+        return false;
+      }
+
+      await tx
+        .delete(aggregatorUsers)
+        .where(eq(aggregatorUsers.aggregatorId, aggregatorId));
+      await tx
+        .insert(aggregatorUsers)
+        .values(users.map((user) => ({ ...user, aggregatorId })));
+
+      return true;
+    });
+
+    if (!updated) {
+      return { ok: false, error: "aggregator_not_found" };
+    }
+
+    logger.info(
+      { info: { event: "aggregators.updated", metadata: { aggregatorId } } },
+      "updateAggregator - completed",
+    );
+    return { ok: true, id: aggregatorId };
+  } catch (error) {
+    return toSaveError(error, "updateAggregator - database error", {
+      aggregatorId,
+    });
+  }
+}
+
+function toSaveError(
+  error: unknown,
+  message: string,
+  metadata?: Record<string, unknown>,
+): { ok: false; error: SaveAggregatorErrorCode } {
+  // DrizzleQueryError mette nel messaggio la query con i parametri (CF, email e
+  // nomi degli utenti): si logga solo l'errore Postgres che contiene.
+  const cause =
+    error instanceof Error && error.cause !== undefined ? error.cause : error;
+  const { code, constraint } = (cause ?? {}) as {
+    code?: string;
+    constraint?: string;
+  };
+
+  if (code === "23505" && constraint === "aggregators_tax_code_key") {
+    return { ok: false, error: "tax_code_taken" };
+  }
+
+  logServerError(cause, message, metadata);
+  return { ok: false, error: "internal_error" };
 }
 
 export type AggregatorUniquenessStatus =
