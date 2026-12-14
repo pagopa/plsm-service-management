@@ -120,6 +120,11 @@ export const dashboardNavigation: DashboardNavigationSection[] = [
             href: "/dashboard/onboarding/enti",
             permission: "onboarding.read",
           },
+          {
+            label: "Enti aggregatori",
+            href: "/dashboard/onboarding/enti-aggregatori",
+            permission: "onboarding.read",
+          },
         ],
       },
       {
