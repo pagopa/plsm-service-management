@@ -1,0 +1,345 @@
+openapi: 3.0.3
+info:
+  title: SM-AGGREGATOR-FN - Increment enti aggregati
+  version: 0.1.0
+  description: |
+    Azure Function che sostituisce lo script locale `increment_finale.py` (epica SMION-781).
+
+    ## Flusso
+    1. Il FE legge l'ente aggregatore dal suo DB (SMION-920) e fa il check del doppio profilo (SMION-921).
+    2. Il raccordo server-side del FE (SMION-932) chiama `POST /increment/parse` con aggregatore, esito del
+       check e CSV degli aggregati. La function restituisce l'anteprima del payload, **senza inviare nulla**.
+    3. L'utente conferma l'anteprima (SMION-925) e il raccordo chiama `POST /increment/submit` con il payload.
+    4. La function invia il payload a Selfcare (`onboarding/aggregation/increment`).
+
+    ## Regole di /parse
+    - CSV in utf-8 (BOM accettato), separatore `,` oppure `;` (riconosciuto dall'intestazione),
+      intestazioni e valori con trim, colonne senza intestazione ignorate, righe vuote saltate.
+    - Colonne obbligatorie: vedi `CSV_COLUMNS` in `_shared/contract.ts`; in più `Cod IPA` se l'aggregatore ha `origin: IPA` (MIM).
+    - Deduplica per `Codice Fiscale`: resta la prima occorrenza.
+    - Righe con campi obbligatori vuoti scartate ed elencate in `invalidRows` (numero di riga e campi mancanti).
+    - `Codice Fiscale` validato: 11 cifre oppure 16 caratteri (persona fisica, omocodie comprese), con carattere
+      di controllo corretto, portato in maiuscolo. Le righe con CF non valido (es. 10 cifre per lo zero iniziale
+      perso da Excel) sono scartate ed elencate in `invalidRows.invalidFields`, senza il valore.
+    - Il FE mostra all'operatore le righe in `invalidRows` perché le corregga nel file e lo ricarichi.
+      `/submit` rifiuta comunque un payload con un CF non valido.
+    - Aggregatore con `origin: IPA` (MIM): negli aggregati `originId = Cod IPA` e `origin = IPA`; per gli altri
+      `originId = Codice Fiscale` e `origin = SELC`.
+
+    ## Modalità
+    `AGGREGATOR_INCREMENT_MODE=mock` (dev): `/submit` non chiama Selfcare e risponde `status: MOCKED`.
+    Con `AGGREGATOR_MOCK_OUTCOME=failure` o `timeout` simula `SELC_INCREMENT_FAILED` o `SELC_INCREMENT_TIMEOUT`.
+    `live` solo in prod: timeout della chiamata a Selfcare `SELC_INCREMENT_TIMEOUT_MS` (default 120000).
+
+    ## Log diagnostici
+    Con `DIAGNOSTIC_LOGGING_ENABLED=true` ogni chiamata a `/parse` e `/submit` viene scritta, mascherata,
+    nel container `aggr-diagnostics` (vedi README).
+
+    ## Autenticazione
+    `authLevel: function`: header `x-functions-key`. La chiave sta nel Key Vault e la usa solo il server del FE.
+servers:
+  - url: https://plsm-d-itn-aggregator-func-01.azurewebsites.net/api/v1
+    description: DEV (solo da rete privata)
+
+security:
+  - functionKey: []
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: Sempre 200, lo stato è nel body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /increment/parse:
+    post:
+      summary: Anteprima del payload di increment
+      description: Valida e trasforma il CSV. Non effettua chiamate verso Selfcare.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [aggregator, doubleProfile, file]
+              properties:
+                aggregator:
+                  type: string
+                  description: JSON di `Aggregator`
+                doubleProfile:
+                  type: string
+                  enum: ["true", "false"]
+                  description: Esito del check del doppio profilo fatto dal FE
+                file:
+                  type: string
+                  format: binary
+                  description: CSV degli aggregati (max 5 MB)
+            encoding:
+              aggregator:
+                contentType: application/json
+      responses:
+        "200":
+          description: Anteprima pronta
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParseResponse"
+        "400":
+          description: "`INVALID_CSV_STRUCTURE`, `NO_VALID_ROWS` o `INVALID_REQUEST`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "`DOUBLE_PROFILE_RUNBOOK_REQUIRED`: applicare il runbook AR prima dell'increment"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: "`FILE_TOO_LARGE`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /increment/submit:
+    post:
+      summary: Invio del payload confermato a Selfcare
+      description: |
+        Nessun retry automatico, né qui né nel raccordo FE: un secondo invio rischia un doppio increment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitRequest"
+      responses:
+        "200":
+          description: Inviato (`SENT`) o simulato (`MOCKED`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitResponse"
+        "400":
+          description: "`INVALID_REQUEST`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: "`SELC_INCREMENT_FAILED`: Selfcare ha risposto con errore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "504":
+          description: "`SELC_INCREMENT_TIMEOUT`: esito incerto, verificare su Selfcare prima di rinviare"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: "`CONFIGURATION_ERROR`: configurazione della function mancante o non valida (nessun invio)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    functionKey:
+      type: apiKey
+      in: header
+      name: x-functions-key
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, timestamp]
+      properties:
+        status: { type: string, enum: [healthy, degraded] }
+        timestamp: { type: string, format: date-time }
+        incrementMode: { type: string, enum: [mock, live] }
+        missingConfig: { type: array, items: { type: string } }
+        invalidConfig: { type: array, items: { type: string } }
+
+    AggregatorUser:
+      type: object
+      required: [taxCode, name, surname, email, role]
+      properties:
+        taxCode: { type: string }
+        name: { type: string }
+        surname: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [MANAGER, DELEGATE] }
+
+    Aggregator:
+      type: object
+      description: Record delle tabelle `aggregators` + `aggregator_users` (SMION-920)
+      required:
+        [id, description, taxCode, institutionType, origin, originId, address, city, zipCode,
+         county, country, digitalAddress, istatCode, recipientCode, vatNumber, users]
+      properties:
+        id: { type: string }
+        description: { type: string }
+        taxCode: { type: string }
+        institutionType: { type: string, example: GPU }
+        origin: { type: string, enum: [IPA, SELC] }
+        originId: { type: string }
+        address: { type: string }
+        city: { type: string }
+        zipCode: { type: string }
+        county: { type: string, minLength: 2, maxLength: 2 }
+        country: { type: string, minLength: 2, maxLength: 2 }
+        digitalAddress: { type: string }
+        istatCode: { type: string }
+        recipientCode:
+          type: string
+          minLength: 6
+          maxLength: 7
+          description: 6 caratteri (codice univoco ufficio PA) o 7 (codice SDI)
+        vatNumber: { type: string }
+        users:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/AggregatorUser" }
+
+    Aggregate:
+      type: object
+      required:
+        [taxCode, vatNumber, address, digitalAddress, description, originId, origin, zipCode, city,
+         county, istatCode, geographicTaxonomies, users]
+      properties:
+        taxCode: { type: string }
+        vatNumber: { type: string }
+        address: { type: string }
+        digitalAddress: { type: string }
+        description: { type: string }
+        originId: { type: string }
+        origin: { type: string }
+        zipCode: { type: string }
+        city: { type: string }
+        county: { type: string }
+        istatCode: { type: string }
+        geographicTaxonomies: { type: array, items: {} }
+        users: { type: array, items: {} }
+
+    IncrementPayload:
+      type: object
+      description: Body dell'API Selfcare `onboarding/aggregation/increment`
+      required: [productId, users, aggregates, isAggregator, signContract, institution, billing]
+      properties:
+        productId: { type: string, enum: [prod-pagopa] }
+        users:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/AggregatorUser" }
+        aggregates:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/Aggregate" }
+        isAggregator: { type: boolean, enum: [true] }
+        signContract: { type: boolean, enum: [true] }
+        institution:
+          type: object
+          required:
+            [institutionType, taxCode, origin, originId, city, country, county, description,
+             digitalAddress, address, zipCode, istatCode, geographicTaxonomies]
+          properties:
+            institutionType: { type: string }
+            taxCode: { type: string }
+            origin: { type: string }
+            originId: { type: string }
+            city: { type: string }
+            country: { type: string }
+            county: { type: string }
+            description: { type: string }
+            digitalAddress: { type: string }
+            address: { type: string }
+            zipCode: { type: string }
+            istatCode: { type: string }
+            geographicTaxonomies: { type: array, items: {} }
+        billing:
+          type: object
+          required: [vatNumber, recipientCode, publicServices]
+          properties:
+            vatNumber: { type: string }
+            recipientCode: { type: string }
+            publicServices: { type: boolean, enum: [true] }
+
+    ParseResponse:
+      type: object
+      required: [payload, stats, invalidRows]
+      properties:
+        payload: { $ref: "#/components/schemas/IncrementPayload" }
+        stats:
+          type: object
+          properties:
+            totalRows: { type: integer, description: Righe dati lette (intestazione esclusa) }
+            included: { type: integer, description: Aggregati nel payload }
+            duplicatesRemoved: { type: integer }
+            invalidRows: { type: integer }
+        invalidRows:
+          type: array
+          items:
+            type: object
+            properties:
+              row: { type: integer, description: Numero di riga nel file (intestazione = 1) }
+              missingFields: { type: array, items: { type: string }, description: Colonne obbligatorie vuote }
+              invalidFields:
+                type: array
+                description: Valori presenti ma non validi (il valore non viene restituito)
+                items:
+                  type: object
+                  properties:
+                    field: { type: string, example: Codice Fiscale }
+                    reason: { type: string, enum: [TAX_CODE_FORMAT, TAX_CODE_CHECKSUM] }
+
+    SubmitRequest:
+      type: object
+      required: [aggregatorId, payload]
+      properties:
+        aggregatorId: { type: string }
+        payload: { $ref: "#/components/schemas/IncrementPayload" }
+
+    SubmitResponse:
+      type: object
+      required: [status, aggregates]
+      properties:
+        status: { type: string, enum: [SENT, MOCKED] }
+        selfcareStatus: { type: integer }
+        aggregates: { type: integer }
+
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum:
+            - INVALID_CSV_STRUCTURE
+            - NO_VALID_ROWS
+            - INVALID_REQUEST
+            - FILE_TOO_LARGE
+            - DOUBLE_PROFILE_RUNBOOK_REQUIRED
+            - SELC_INCREMENT_FAILED
+            - SELC_INCREMENT_TIMEOUT
+            - CONFIGURATION_ERROR
+        message: { type: string }
+        details:
+          type: object
+          additionalProperties: true
+          description: |
+            Dipende da `error`:
+            - INVALID_REQUEST: `issues`, elenco di `{ path, message }` (es. `path: [payload, aggregates, 0, taxCode]`), senza valori
+            - INVALID_CSV_STRUCTURE: `missingColumns` oppure `reason`
+            - NO_VALID_ROWS: `stats` e `invalidRows`
+            - SELC_INCREMENT_FAILED: `selfcareStatus`; SELC_INCREMENT_TIMEOUT: `timeoutMs`
+          example: { missingColumns: ["PEC"] }
