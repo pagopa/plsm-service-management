@@ -76,7 +76,12 @@ describe("Permissions management UI", () => {
     expect(mockRefresh).not.toHaveBeenCalled();
   });
 
-  // The create handler reads event.currentTarget after awaiting the response.
+  // TODO: Fix CreatePermissionDialog.handleSubmit in a separate change.
+  // React clears event.currentTarget before the POST resolves, so reset() throws
+  // even when creation succeeds. Capture the form before the first await and
+  // use it for both FormData and reset(). Then replace this it.todo with a test
+  // that mocks a successful POST and verifies the dialog closes and router.refresh()
+  // is called exactly once.
   it.todo("closes the create dialog and refreshes the list after creating a permission");
 
   it("does not send an archive request when the user cancels", async () => {
