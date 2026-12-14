@@ -1,6 +1,6 @@
 module "postgres" {
   source  = "pagopa-dx/azure-postgres-server/azurerm"
-  version = "~> 6.1"
+  version = "6.1.1"
 
   use_case = "low_load"
 

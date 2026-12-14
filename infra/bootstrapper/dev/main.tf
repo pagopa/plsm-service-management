@@ -2,7 +2,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.62"
+      version = "~> 5.0"
     }
 
     dx = {
@@ -61,7 +61,7 @@ resource "github_repository_environment" "envs" {
 
 module "azure-github-environment-bootstrap" {
   source      = "pagopa-dx/azure-github-environment-bootstrap/azurerm"
-  version     = "7.1.1"
+  version     = "7.3.0"
   environment = local.environment
 
   terraform_storage_account = {
