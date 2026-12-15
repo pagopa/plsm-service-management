@@ -99,3 +99,23 @@ module "azure-github-environment-bootstrap" {
 
   depends_on = [github_repository_environment.envs]
 }
+
+# L'identità CD infra deve poter aggiornare le risorse di core-infra (dev-base) anche
+# quando l'Infra Apply di dev-base viene lanciato a mano dalla CI: senza questi ruoli
+# fallisce con 403 (resourceGroups/write). Assegnazione puntuale e non tramite
+# additional_resource_group_ids, che darebbe ruoli anche a devs, externals e identità app.
+# Stessa scelta di prod; i ruoli custom a livello subscription restano da applicare in locale.
+resource "azurerm_role_assignment" "infra_cd_core_infra_contributor" {
+  for_each = {
+    common        = data.azurerm_resource_group.common_rg.id
+    github_runner = data.azurerm_resource_group.github_runner_rg.id
+    network       = data.azurerm_resource_group.network_rg.id
+    opex          = data.azurerm_resource_group.opex_rg.id
+  }
+
+  scope = each.value
+
+  role_definition_name = "Contributor"
+
+  principal_id = module.azure-github-environment-bootstrap.identities.infra.cd.principal_id
+}
