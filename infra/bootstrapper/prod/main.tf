@@ -2,7 +2,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.62"
+      version = "~> 5.0"
     }
 
     dx = {
@@ -48,7 +48,7 @@ resource "github_repository_environment" "automation_ci" {
 
 module "azure-github-environment-bootstrap" {
   source      = "pagopa-dx/azure-github-environment-bootstrap/azurerm"
-  version     = "7.1.1"
+  version     = "7.3.0"
   environment = local.environment
 
   terraform_storage_account = {
@@ -104,6 +104,23 @@ resource "azurerm_role_assignment" "app_ci_website_contributor" {
 # additional_resource_group_ids, che darebbe ruoli anche a devs, externals e identità app.
 resource "azurerm_role_assignment" "infra_cd_common_contributor" {
   scope = data.azurerm_resource_group.common_rg.id
+
+  role_definition_name = "Contributor"
+
+  principal_id = module.azure-github-environment-bootstrap.identities.infra.cd.principal_id
+}
+
+# Stesso motivo per gli altri RG di core-infra: senza questi ruoli l'Infra Apply prod
+# fallisce con 403 (resourceGroups/write) appena core-infra cambia tag o risorse (#453).
+# I ruoli custom a livello subscription restano da applicare in locale.
+resource "azurerm_role_assignment" "infra_cd_core_infra_contributor" {
+  for_each = {
+    github_runner = data.azurerm_resource_group.github_runner_rg.id
+    network       = data.azurerm_resource_group.network_rg.id
+    opex          = data.azurerm_resource_group.opex_rg.id
+  }
+
+  scope = each.value
 
   role_definition_name = "Contributor"
 

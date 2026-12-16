@@ -1,9 +1,9 @@
 {
   "azure_core_infra": {
-    "hash": "237b0c1b898925a9cae8b83633c98961417ec82bb5f06fdd03ead8e6aff1a31d",
-    "version": "8.0.1",
+    "hash": "21c423f6acbb0f2dbd8322228add531454a5c7690367e81b76eb948ad636a554",
+    "version": "8.1.0",
     "name": "unknown",
-    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-core-infra/azurerm/8.0.1"
+    "source": "https://registry.terraform.io/modules/pagopa-dx/azure-core-infra/azurerm/8.1.0"
   },
   "azure_core_infra.custom_roles.dx_app_cd_resource_group_deploy": {
     "hash": "c1b32cc0413cf18110d9583bc60e6f13dce2837fc8c59e6492ab149172a6bb07",

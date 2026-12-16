@@ -24,6 +24,10 @@ data "azurerm_container_app_environment" "runner" {
   resource_group_name = "plsm-d-itn-github-runner-rg-01"
 }
 
+data "azurerm_resource_group" "github_runner_rg" {
+  name = "plsm-d-itn-github-runner-rg-01"
+}
+
 data "azurerm_resource_group" "network_rg" {
   name = "plsm-d-itn-network-rg-01"
 }
