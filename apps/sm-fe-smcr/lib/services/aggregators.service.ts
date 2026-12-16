@@ -243,11 +243,22 @@ export async function checkAggregatorUniqueness(
     return { ok: false, error: "aggregator_not_found" };
   }
 
+  return checkSelfcareUniqueness(aggregatorId, aggregator.taxCode);
+}
+
+/**
+ * Come checkAggregatorUniqueness, per chi ha già letto il CF dal DB (raccordo
+ * 932): evita una seconda lettura. aggregatorId serve solo per i log.
+ */
+export async function checkSelfcareUniqueness(
+  aggregatorId: number,
+  taxCode: string,
+): Promise<AggregatorUniquenessResult> {
   let institutionsCount: number;
 
   try {
     const response = await fetch(
-      `${SELFCARE_INSTITUTIONS_URL}?taxCode=${encodeURIComponent(aggregator.taxCode)}`,
+      `${SELFCARE_INSTITUTIONS_URL}?taxCode=${encodeURIComponent(taxCode)}`,
       {
         headers: {
           "Ocp-Apim-Subscription-Key":
@@ -312,4 +323,59 @@ export async function checkAggregatorUniqueness(
   );
 
   return { ok: true, status, institutionsCount };
+}
+
+/** Aggregatore nel formato atteso da /parse di sm-aggregator-fn (AggregatorSchema). */
+export type IncrementAggregator = Omit<
+  typeof aggregators.$inferSelect,
+  "id" | "hasDoubleProfile" | "createdAt" | "updatedAt"
+> & { id: string; users: AggregatorUser[] };
+
+export type ReadIncrementAggregatorResult =
+  | {
+      ok: true;
+      aggregator: IncrementAggregator;
+      hasDoubleProfile: boolean;
+    }
+  | { ok: false; error: "aggregator_not_found" | "internal_error" };
+
+/**
+ * Legge l'aggregatore da inoltrare alla function (raccordo SMION-932): il browser
+ * manda solo l'id, i dati dell'ente arrivano sempre dal DB.
+ */
+export async function readIncrementAggregator(
+  aggregatorId: number,
+): Promise<ReadIncrementAggregatorResult> {
+  try {
+    const row = await getDb().query.aggregators.findFirst({
+      where: { id: aggregatorId },
+      columns: { createdAt: false, updatedAt: false },
+      with: {
+        users: {
+          columns: {
+            taxCode: true,
+            name: true,
+            surname: true,
+            email: true,
+            role: true,
+          },
+          orderBy: { id: "asc" },
+        },
+      },
+    });
+
+    if (!row) return { ok: false, error: "aggregator_not_found" };
+
+    const { id, hasDoubleProfile, ...fields } = row;
+    return {
+      ok: true,
+      aggregator: { ...fields, id: String(id) },
+      hasDoubleProfile,
+    };
+  } catch (error) {
+    logServerError(error, "readIncrementAggregator - database error", {
+      aggregatorId,
+    });
+    return { ok: false, error: "internal_error" };
+  }
 }

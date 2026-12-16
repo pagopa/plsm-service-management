@@ -256,3 +256,41 @@ export const aggregatorUsers = pgTable(
     ),
   ],
 );
+
+// ─── Invii dell'increment (SMION-932) ────────────────────────────────────────
+// Deduplica gli invii a Selfcare: una riga per payload (hash SHA-256 del JSON),
+// acquisita in modo atomico prima di chiamare /submit della function.
+// Stati che bloccano un nuovo invio: IN_PROGRESS, SENT, UNKNOWN (esito incerto,
+// va verificato su Selfcare e sbloccato a mano). FAILED e MOCKED lo consentono.
+// ON DELETE RESTRICT: un aggregatore con invii registrati non si cancella,
+// altrimenti sparirebbe la deduplica e lo stesso payload ripartirebbe.
+
+export const aggregatorIncrementSubmissions = pgTable(
+  "aggregator_increment_submissions",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    aggregatorId: integer("aggregator_id")
+      .notNull()
+      .references(() => aggregators.id, { onDelete: "restrict" }),
+    payloadHash: varchar("payload_hash", { length: 64 }).notNull(),
+    status: text().notNull(),
+    aggregatesCount: integer("aggregates_count"),
+    fnStatus: integer("fn_status"),
+    fnError: text("fn_error"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`now()`)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    unique("aggregator_increment_submissions_payload_hash_key").on(
+      table.payloadHash,
+    ),
+    check(
+      "aggregator_increment_submissions_status_check",
+      sql`${table.status} IN ('IN_PROGRESS', 'SENT', 'MOCKED', 'FAILED', 'UNKNOWN')`,
+    ),
+  ],
+);

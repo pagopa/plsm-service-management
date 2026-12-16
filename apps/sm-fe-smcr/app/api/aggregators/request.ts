@@ -29,7 +29,10 @@ export async function checkOnboardingAccess(): Promise<Response | null> {
     return null;
   } catch {
     return jsonResponse(
-      { error: "INTERNAL_ERROR", message: "Verifica dei permessi non riuscita." },
+      {
+        error: "INTERNAL_ERROR",
+        message: "Verifica dei permessi non riuscita.",
+      },
       500,
     );
   }
@@ -37,4 +40,15 @@ export async function checkOnboardingAccess(): Promise<Response | null> {
 
 export function invalidRequest(message: string) {
   return jsonResponse({ error: "INVALID_REQUEST", message }, 400);
+}
+
+export function notFound() {
+  return jsonResponse(
+    { error: "AGGREGATOR_NOT_FOUND", message: "Ente aggregatore non trovato." },
+    404,
+  );
+}
+
+export function internalError(message: string) {
+  return jsonResponse({ error: "INTERNAL_ERROR", message }, 500);
 }
