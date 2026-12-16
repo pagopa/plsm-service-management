@@ -1,8 +1,18 @@
 # =============================================================================
 # AUTO-GENERATED — NON modificare manualmente.
-# Generato il: 2026-12-02 11:45
+# Generato il: 2026-12-16 10:44
 # Per aggiornare: python3 infra/scripts/generate_locals.py --env dev
 # =============================================================================
+
+data "azurerm_key_vault_secret" "aggregator_fn_key" {
+  name         = "aggregator-fn-key"
+  key_vault_id = data.azurerm_key_vault.common_kv.id
+}
+
+data "azurerm_key_vault_secret" "aggregator_fn_url" {
+  name         = "aggregator-fn-url"
+  key_vault_id = data.azurerm_key_vault.common_kv.id
+}
 
 data "azurerm_key_vault_secret" "auth_jwt_secret_dev" {
   name         = "auth-jwt-secret-dev"

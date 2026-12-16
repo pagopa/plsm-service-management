@@ -123,3 +123,5 @@ fe_smcr:
   __local: yaml_fe_smcr
   FE_SMCR_LOGS_ENDPOINT: "kv:fe_smcr_logs_endpoint"
   DATABASE_URL: "kv:database_url"
+  AGGREGATOR_FN_URL: "kv:aggregator_fn_url"
+  AGGREGATOR_FN_KEY: "kv:aggregator_fn_key"
