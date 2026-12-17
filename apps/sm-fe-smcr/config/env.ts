@@ -23,6 +23,10 @@ const serverEnvSchema = z.object({
   SIGNATURE_FN_URL: optionalString,
   SIGNATURE_FN_KEY: optionalString,
 
+  // Aggregator increment function
+  AGGREGATOR_FN_URL: optionalString,
+  AGGREGATOR_FN_KEY: optionalString,
+
   // Slack webhooks
   FE_SMCR_API_SLACK_REPORT_HOOK: optionalString,
   FE_SMCR_API_SLACK_CALL_MANAGEMENT_HOOK_TEST: optionalString,
@@ -110,6 +114,8 @@ const rawServerEnv = {
   FE_SMCR_API_KEY_UTENTI_IO: process.env.FE_SMCR_API_KEY_UTENTI_IO,
   SIGNATURE_FN_URL: process.env.SIGNATURE_FN_URL,
   SIGNATURE_FN_KEY: process.env.SIGNATURE_FN_KEY,
+  AGGREGATOR_FN_URL: process.env.AGGREGATOR_FN_URL,
+  AGGREGATOR_FN_KEY: process.env.AGGREGATOR_FN_KEY,
   FE_SMCR_API_KEY_SUBSCRIPTION_KEY_BILLING_PORTAL:
     process.env.FE_SMCR_API_KEY_SUBSCRIPTION_KEY_BILLING_PORTAL,
   FE_SMCR_API_SLACK_REPORT_HOOK: process.env.FE_SMCR_API_SLACK_REPORT_HOOK,
