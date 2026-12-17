@@ -50,7 +50,7 @@ export async function readAggregatorOptions(): Promise<{
 
 export type AggregatorDetail = Omit<
   typeof aggregators.$inferSelect,
-  "hasDoubleProfile" | "createdAt" | "updatedAt"
+  "createdAt" | "updatedAt"
 > & { users: AggregatorUser[] };
 
 export async function readAggregators(): Promise<{
@@ -59,7 +59,7 @@ export async function readAggregators(): Promise<{
 }> {
   try {
     const data = await getDb().query.aggregators.findMany({
-      columns: { hasDoubleProfile: false, createdAt: false, updatedAt: false },
+      columns: { createdAt: false, updatedAt: false },
       with: {
         users: {
           columns: {
@@ -129,7 +129,7 @@ export async function createAggregator(
   }
 }
 
-/** Aggiorna l'anagrafica e sostituisce gli utenti; has_double_profile resta invariato. */
+/** Aggiorna l'anagrafica e sostituisce gli utenti. */
 export async function updateAggregator(
   aggregatorId: number,
   input: AggregatorFormValues,
@@ -218,7 +218,6 @@ function toUniquenessStatus(count: number): AggregatorUniquenessStatus {
 /**
  * Conta su Selfcare le institution con il CF dell'aggregatore: più di una è un
  * doppio profilo (va applicato il runbook AR), nessuna blocca l'increment.
- * Conta solo Selfcare: il flag has_double_profile del DB non è considerato.
  * Non controlla i permessi: lo fa chi la chiama (action della 921, raccordo 932).
  */
 export async function checkAggregatorUniqueness(
@@ -328,7 +327,7 @@ export async function checkSelfcareUniqueness(
 /** Aggregatore nel formato atteso da /parse di sm-aggregator-fn (AggregatorSchema). */
 export type IncrementAggregator = Omit<
   typeof aggregators.$inferSelect,
-  "id" | "hasDoubleProfile" | "createdAt" | "updatedAt"
+  "id" | "createdAt" | "updatedAt"
 > & { id: string; users: AggregatorUser[] };
 
 export type ReadIncrementAggregatorResult =
@@ -348,7 +347,7 @@ export async function readIncrementAggregator(
   try {
     const row = await getDb().query.aggregators.findFirst({
       where: { id: aggregatorId },
-      columns: { hasDoubleProfile: false, createdAt: false, updatedAt: false },
+      columns: { createdAt: false, updatedAt: false },
       with: {
         users: {
           columns: {

@@ -208,8 +208,6 @@ export const aggregators = pgTable(
     // 6 caratteri (codice univoco ufficio PA, es. MIM) o 7 (codice SDI dei GPU)
     recipientCode: varchar("recipient_code", { length: 7 }).notNull(),
     vatNumber: varchar("vat_number", { length: 11 }).notNull(),
-    // Override manuale: il controllo vero è a runtime con l'API Selfcare (SMION-921)
-    hasDoubleProfile: boolean("has_double_profile").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`now()`)
       .notNull(),

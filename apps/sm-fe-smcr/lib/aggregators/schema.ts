@@ -91,7 +91,6 @@ export const aggregatorInputSchema = aggregatorFieldsSchema
   .extend({
     id: z.coerce.number().int().positive().optional(),
     country: aggregatorFieldsSchema.shape.country.default("IT"),
-    hasDoubleProfile: z.boolean().default(false),
   })
   .superRefine(refineUniqueUsers);
 

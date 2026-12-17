@@ -47,10 +47,7 @@ describe("readIncrementAggregator", () => {
       },
     });
     expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: 7 },
-        columns: expect.objectContaining({ hasDoubleProfile: false }),
-      }),
+      expect.objectContaining({ where: { id: 7 } }),
     );
   });
 
