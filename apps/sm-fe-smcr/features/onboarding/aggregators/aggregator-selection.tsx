@@ -1,7 +1,6 @@
 "use client";
 
-import { CheckCircle2Icon, XCircleIcon, type LucideIcon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -20,7 +19,9 @@ import {
 } from "@/lib/actions/aggregators.action";
 import clientLogger from "@/lib/logger/logger.client";
 import type { AggregatorOption } from "@/lib/services/aggregators.service";
-import { cn } from "@/lib/utils";
+
+import { AggregatorCsvUpload } from "./aggregator-csv-upload";
+import { Notice } from "./notice";
 
 const errorMessages: Record<VerifyAggregatorErrorCode, string> = {
   operator_not_authorized:
@@ -60,40 +61,51 @@ export function AggregatorSelection({ aggregators }: Props) {
     }
   };
 
+  const isUnique = result?.ok === true && result.status === "unique";
+
   return (
-    <Card className="flex w-full max-w-2xl flex-col gap-4 p-6">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="aggregator-select">Ente aggregatore</Label>
-        <Select
-          value={selectedId}
-          onValueChange={onSelect}
-          disabled={isVerifying}
-        >
-          <SelectTrigger id="aggregator-select" className="w-full">
-            <SelectValue placeholder="Seleziona un ente aggregatore" />
-          </SelectTrigger>
-          <SelectContent>
-            {aggregators.map((aggregator) => (
-              <SelectItem key={aggregator.id} value={String(aggregator.id)}>
-                {aggregator.description}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {isVerifying && (
-        <div
-          role="status"
-          className="text-muted-foreground flex items-center gap-2 text-sm"
-        >
-          <Spinner />
-          <span>Verifica dell&apos;ente su Selfcare in corso…</span>
+    <div className="flex w-full max-w-2xl flex-col gap-6">
+      <Card className="flex w-full flex-col gap-4 p-6">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="aggregator-select">Ente aggregatore</Label>
+          <Select
+            value={selectedId}
+            onValueChange={onSelect}
+            disabled={isVerifying}
+          >
+            <SelectTrigger id="aggregator-select" className="w-full">
+              <SelectValue placeholder="Seleziona un ente aggregatore" />
+            </SelectTrigger>
+            <SelectContent>
+              {aggregators.map((aggregator) => (
+                <SelectItem key={aggregator.id} value={String(aggregator.id)}>
+                  {aggregator.description}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      )}
 
-      {result && <UniquenessOutcome result={result} />}
-    </Card>
+        {isVerifying && (
+          <div
+            role="status"
+            className="text-muted-foreground flex items-center gap-2 text-sm"
+          >
+            <Spinner />
+            <span>Verifica dell&apos;ente su Selfcare in corso…</span>
+          </div>
+        )}
+
+        {result && <UniquenessOutcome result={result} />}
+      </Card>
+
+      {isUnique && (
+        <AggregatorCsvUpload
+          key={selectedId}
+          aggregatorId={Number(selectedId)}
+        />
+      )}
+    </div>
   );
 }
 
@@ -126,43 +138,4 @@ function UniquenessOutcome({ result }: { result: VerifyAggregatorResult }) {
         </Notice>
       );
   }
-}
-
-const noticeTones: Record<
-  "success" | "error",
-  { icon: LucideIcon; border: string; iconColor: string }
-> = {
-  success: {
-    icon: CheckCircle2Icon,
-    border: "border-l-green-600",
-    iconColor: "text-green-600",
-  },
-  error: {
-    icon: XCircleIcon,
-    border: "border-l-red-600",
-    iconColor: "text-red-600",
-  },
-};
-
-function Notice({
-  tone,
-  children,
-}: {
-  tone: keyof typeof noticeTones;
-  children: ReactNode;
-}) {
-  const { icon: Icon, border, iconColor } = noticeTones[tone];
-
-  return (
-    <div
-      role={tone === "success" ? "status" : "alert"}
-      className={cn(
-        "flex items-start gap-3 rounded-md border border-l-4 px-4 py-3",
-        border,
-      )}
-    >
-      <Icon className={cn("mt-0.5 size-4 shrink-0", iconColor)} />
-      <p className="text-sm">{children}</p>
-    </div>
-  );
 }
