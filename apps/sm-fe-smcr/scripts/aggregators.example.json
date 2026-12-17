@@ -41,7 +41,6 @@
     "istatCode": "015146",
     "recipientCode": "ABCD123",
     "vatNumber": "00000000002",
-    "hasDoubleProfile": true,
     "users": [
       {
         "taxCode": "TSTLRA85B41F205Y",
