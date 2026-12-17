@@ -1,9 +1,26 @@
 "use client";
 
-import { FileTextIcon, FileUpIcon, UploadIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import {
+  FileTextIcon,
+  FileUpIcon,
+  SendIcon,
+  UploadIcon,
+  XIcon,
+} from "lucide-react";
+import { useRef, useState } from "react";
 import { type FileRejection, useDropzone } from "react-dropzone";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -16,6 +33,9 @@ import {
   parseAggregatorIncrement,
   type ParseAggregatorIncrementErrorCode,
   type ParseAggregatorIncrementResult,
+  submitAggregatorIncrement,
+  type SubmitAggregatorIncrementErrorCode,
+  type SubmitAggregatorIncrementResult,
 } from "@/lib/aggregators/increment";
 import clientLogger from "@/lib/logger/logger.client";
 import { cn } from "@/lib/utils";
@@ -62,6 +82,97 @@ const parseErrorMessages: Record<ParseAggregatorIncrementErrorCode, string> = {
   NETWORK_ERROR: "Connessione non riuscita: controlla la rete e riprova.",
 };
 
+const UNCERTAIN_OUTCOME =
+  "L'increment potrebbe essere avvenuto comunque: non ripetere l'invio e verifica su Selfcare se gli enti risultano aggiunti.";
+
+type SubmitError = {
+  message: string;
+  /** Esito non noto: l'utente non deve riprovare, va verificato su Selfcare. */
+  uncertain?: boolean;
+};
+
+const submitErrors: Record<SubmitAggregatorIncrementErrorCode, SubmitError> = {
+  UNAUTHORIZED: {
+    message:
+      "Sessione scaduta, nessun ente inviato: ricarica la pagina, accedi di nuovo e rielabora il CSV.",
+  },
+  FORBIDDEN: {
+    message: "Non hai i permessi per inviare gli enti aggregati a Selfcare.",
+  },
+  INVALID_REQUEST: {
+    message:
+      "Dati di invio non validi, nessun ente inviato: rielabora il CSV e riprova.",
+  },
+  CONFIRMATION_EXPIRED: {
+    message:
+      "Anteprima scaduta (vale 15 minuti): rielabora il CSV e conferma di nuovo l'invio.",
+  },
+  CONFIRMATION_INVALID: {
+    message:
+      "I dati non corrispondono all'anteprima: rielabora il CSV e conferma di nuovo l'invio.",
+  },
+  SUBMISSION_IN_PROGRESS: {
+    message:
+      "Un invio di questi enti è già in corso: attendi qualche minuto e verificane l'esito su Selfcare.",
+  },
+  ALREADY_SUBMITTED: {
+    message:
+      "Questi enti aggregati sono già stati inviati a Selfcare: non serve un nuovo invio.",
+  },
+  SUBMISSION_OUTCOME_UNKNOWN: {
+    message:
+      "Un invio precedente di questi enti ha esito incerto: va verificato su Selfcare e sbloccato dal supporto tecnico prima di un nuovo invio.",
+  },
+  CONFIGURATION_ERROR: {
+    message:
+      "Servizio enti aggregatori non configurato, nessun ente inviato: contatta il supporto tecnico.",
+  },
+  AGGREGATOR_FN_REJECTED: {
+    message:
+      "Il servizio di elaborazione ha rifiutato la richiesta, nessun ente inviato: contatta il supporto tecnico.",
+  },
+  SELC_INCREMENT_FAILED: {
+    message:
+      "Selfcare ha rifiutato l'increment, nessun ente aggiunto: contatta il supporto tecnico.",
+  },
+  SELC_INCREMENT_TIMEOUT: {
+    message: "Selfcare non ha risposto in tempo.",
+    uncertain: true,
+  },
+  AGGREGATOR_FN_OUTCOME_UNKNOWN: {
+    message:
+      "Il servizio di elaborazione non ha confermato l'esito dell'invio.",
+    uncertain: true,
+  },
+  INTERNAL_ERROR: {
+    message: "Errore interno durante l'invio.",
+    uncertain: true,
+  },
+  NETWORK_ERROR: {
+    message: "La connessione si è interrotta durante l'invio.",
+    uncertain: true,
+  },
+};
+
+function toSubmitError(
+  result: Extract<SubmitAggregatorIncrementResult, { ok: false }>,
+): SubmitError {
+  const { error, selfcareStatus } = result;
+  // Un 4xx di Selfcare è un rifiuto certo; un 5xx non dice se l'increment è
+  // stato applicato.
+  if (
+    error === "SELC_INCREMENT_FAILED" &&
+    !(selfcareStatus && selfcareStatus >= 400 && selfcareStatus < 500)
+  ) {
+    return { message: "Selfcare ha risposto con un errore.", uncertain: true };
+  }
+  return submitErrors[error];
+}
+
+function formatAggregates(count: number) {
+  return count === 1 ? "1 ente aggregato" : `${count} enti aggregati`;
+}
+
 const invalidReasonLabels: Record<string, string> = {
   TAX_CODE_FORMAT: "deve avere 11 cifre o 16 caratteri",
   TAX_CODE_CHECKSUM: "carattere di controllo errato",
@@ -93,9 +204,17 @@ export function AggregatorCsvUpload({ aggregatorId }: Props) {
   const [result, setResult] = useState<ParseAggregatorIncrementResult | null>(
     null,
   );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submission, setSubmission] =
+    useState<SubmitAggregatorIncrementResult | null>(null);
+  // Blocca un secondo invio prima che lo stato isSubmitting sia renderizzato.
+  const submittingRef = useRef(false);
+
+  const isBusy = isParsing || isSubmitting;
 
   const onDrop = (accepted: File[], rejections: FileRejection[]) => {
     setResult(null);
+    setSubmission(null);
 
     if (rejections.length > 0) {
       setFile(null);
@@ -114,19 +233,21 @@ export function AggregatorCsvUpload({ aggregatorId }: Props) {
     maxFiles: 1,
     minSize: 1,
     maxSize: MAX_CSV_BYTES,
-    disabled: isParsing,
+    disabled: isBusy,
   });
 
   const onRemove = () => {
     setFile(null);
     setRejection(null);
     setResult(null);
+    setSubmission(null);
   };
 
   const onParse = async () => {
     if (!file) return;
 
     setResult(null);
+    setSubmission(null);
     setIsParsing(true);
 
     try {
@@ -139,6 +260,28 @@ export function AggregatorCsvUpload({ aggregatorId }: Props) {
       setResult({ ok: false, error: "INTERNAL_ERROR" });
     } finally {
       setIsParsing(false);
+    }
+  };
+
+  // Un solo tentativo per anteprima: per inviare di nuovo serve rielaborare il
+  // CSV, così un esito incerto non diventa un doppio increment.
+  const onSubmit = async () => {
+    if (!result?.ok || submittingRef.current) return;
+
+    submittingRef.current = true;
+    setIsSubmitting(true);
+
+    try {
+      setSubmission(await submitAggregatorIncrement(aggregatorId, result.data));
+    } catch (error) {
+      void clientLogger.error(
+        { error, info: { metadata: { aggregatorId } } },
+        "submitAggregatorIncrement - failed",
+      );
+      setSubmission({ ok: false, error: "INTERNAL_ERROR" });
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -162,7 +305,7 @@ export function AggregatorCsvUpload({ aggregatorId }: Props) {
             "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors outline-none",
             "hover:bg-muted/50 focus-visible:ring-ring/50 focus-visible:ring-[3px]",
             isDragActive && "border-primary bg-primary/5",
-            isParsing && "cursor-not-allowed opacity-60",
+            isBusy && "cursor-not-allowed opacity-60",
           ),
         })}
       >
@@ -194,7 +337,7 @@ export function AggregatorCsvUpload({ aggregatorId }: Props) {
             variant="ghost"
             size="icon"
             onClick={onRemove}
-            disabled={isParsing}
+            disabled={isBusy}
             aria-label={`Rimuovi ${file.name}`}
           >
             <XIcon />
@@ -205,17 +348,118 @@ export function AggregatorCsvUpload({ aggregatorId }: Props) {
       <div className="flex justify-end">
         <Button
           type="button"
-          variant="pagopaprimary"
+          variant={result?.ok ? "outline" : "pagopaprimary"}
           onClick={onParse}
-          disabled={!file || isParsing}
+          disabled={!file || isBusy}
         >
           {isParsing ? <Spinner /> : <FileUpIcon />}
-          {isParsing ? "Elaborazione in corso…" : "Elabora CSV"}
+          {isParsing
+            ? "Elaborazione in corso…"
+            : result?.ok
+              ? "Rielabora CSV"
+              : "Elabora CSV"}
         </Button>
       </div>
 
       {result && <ParseOutcome result={result} />}
+
+      {result?.ok &&
+        (submission ? (
+          <SubmitOutcome result={submission} />
+        ) : (
+          <SubmitConfirmation
+            stats={result.data.stats}
+            isSubmitting={isSubmitting}
+            onConfirm={onSubmit}
+          />
+        ))}
     </Card>
+  );
+}
+
+type SubmitConfirmationProps = {
+  stats: IncrementStats;
+  isSubmitting: boolean;
+  onConfirm: () => void;
+};
+
+function SubmitConfirmation({
+  stats,
+  isSubmitting,
+  onConfirm,
+}: SubmitConfirmationProps) {
+  const discarded =
+    stats.invalidRows === 0
+      ? ""
+      : stats.invalidRows === 1
+        ? " La riga scartata non verrà inviata."
+        : ` Le ${stats.invalidRows} righe scartate non verranno inviate.`;
+
+  return (
+    <div className="flex flex-col items-end gap-2 border-t pt-4">
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button type="button" variant="pagopaprimary" disabled={isSubmitting}>
+            {isSubmitting ? <Spinner /> : <SendIcon />}
+            {isSubmitting ? "Invio in corso…" : "Invia a Selfcare"}
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Inviare gli enti aggregati a Selfcare?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Verranno aggiunti {formatAggregates(stats.included)} all&apos;ente
+              aggregatore.{discarded} L&apos;operazione non si può annullare.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annulla</AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button type="button" variant="pagopaprimary" onClick={onConfirm}>
+                Conferma invio
+              </Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {isSubmitting && (
+        <p className="text-muted-foreground text-xs" role="status">
+          L&apos;invio può richiedere fino a 2 minuti: attendi l&apos;esito
+          senza chiudere la pagina.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SubmitOutcome({
+  result,
+}: {
+  result: SubmitAggregatorIncrementResult;
+}) {
+  if (result.ok) {
+    const { status, aggregates } = result.data;
+
+    return (
+      <Notice tone="success">
+        <p>
+          {status === "SENT"
+            ? `Invio completato: ${formatAggregates(aggregates)} inviati a Selfcare.`
+            : `Invio simulato (modalità mock): ${formatAggregates(aggregates)}, nessuna chiamata a Selfcare.`}
+        </p>
+      </Notice>
+    );
+  }
+
+  const { message, uncertain } = toSubmitError(result);
+
+  return (
+    <Notice tone="error">
+      <p>{message}</p>
+      {uncertain && <p className="font-medium">{UNCERTAIN_OUTCOME}</p>}
+    </Notice>
   );
 }
 
@@ -250,7 +494,7 @@ function ParseOutcome({ result }: { result: ParseAggregatorIncrementResult }) {
           {stats.included === 1
             ? "1 ente aggregato incluso"
             : `${stats.included} enti aggregati inclusi`}{" "}
-          nel payload.
+          nel payload. Controlla i dati e invia a Selfcare.
         </p>
       </Notice>
 
