@@ -55,8 +55,8 @@ export async function POST(request: Request) {
       : internalError("Lettura dell'ente aggregatore non riuscita.");
   }
 
-  // Il doppio profilo si ricalcola qui su Selfcare (SMION-921): il valore del
-  // browser non conta. Il flag del DB è un override manuale che lo forza a true.
+  // Il doppio profilo si ricalcola qui su Selfcare (SMION-921): conta solo
+  // l'esito di Selfcare, non il valore del browser né un flag sul DB.
   const uniqueness = await checkSelfcareUniqueness(
     id,
     aggregator.aggregator.taxCode,
@@ -87,9 +87,7 @@ export async function POST(request: Request) {
   fnForm.append("aggregator", JSON.stringify(aggregator.aggregator));
   fnForm.append(
     "doubleProfile",
-    String(
-      uniqueness.status === "double_profile" || aggregator.hasDoubleProfile,
-    ),
+    String(uniqueness.status === "double_profile"),
   );
   fnForm.append("file", file, file.name);
 

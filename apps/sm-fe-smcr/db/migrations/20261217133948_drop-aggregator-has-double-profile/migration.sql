@@ -1,0 +1,1 @@
+ALTER TABLE "aggregators" DROP COLUMN "has_double_profile";

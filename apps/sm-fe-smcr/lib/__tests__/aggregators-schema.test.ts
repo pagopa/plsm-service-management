@@ -40,11 +40,8 @@ describe("aggregatorInputSchema", () => {
     }
   });
 
-  it("mette hasDoubleProfile a false e country a IT se mancano", () => {
-    const parsed = aggregatorInputSchema.parse(
-      without(base, "hasDoubleProfile", "country"),
-    );
-    expect(parsed.hasDoubleProfile).toBe(false);
+  it("mette country a IT se manca", () => {
+    const parsed = aggregatorInputSchema.parse(without(base, "country"));
     expect(parsed.country).toBe("IT");
   });
 
