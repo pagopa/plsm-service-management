@@ -80,6 +80,70 @@ const errorResponseSchema = z.object({
     .catch(undefined),
 });
 
+const payloadUserSchema = z.object({
+  taxCode: z.string(),
+  name: z.string(),
+  surname: z.string(),
+  email: z.string(),
+  role: z.string(),
+});
+
+const payloadAggregateSchema = z.object({
+  taxCode: z.string(),
+  vatNumber: z.string(),
+  description: z.string(),
+  digitalAddress: z.string(),
+  address: z.string(),
+  zipCode: z.string(),
+  city: z.string(),
+  county: z.string(),
+  istatCode: z.string(),
+  origin: z.string(),
+  originId: z.string(),
+});
+
+const payloadPreviewSchema = z.object({
+  productId: z.string(),
+  users: z.array(payloadUserSchema),
+  aggregates: z.array(payloadAggregateSchema),
+  institution: z.object({
+    description: z.string(),
+    taxCode: z.string(),
+    institutionType: z.string(),
+    origin: z.string(),
+    originId: z.string(),
+    digitalAddress: z.string(),
+    address: z.string(),
+    zipCode: z.string(),
+    city: z.string(),
+    county: z.string(),
+    country: z.string(),
+    istatCode: z.string(),
+  }),
+  billing: z.object({
+    vatNumber: z.string(),
+    recipientCode: z.string(),
+  }),
+});
+
+export type IncrementPayloadPreview = z.infer<typeof payloadPreviewSchema>;
+export type IncrementPayloadAggregate =
+  IncrementPayloadPreview["aggregates"][number];
+
+/** null se il payload non ha la forma attesa: resta visibile solo il JSON. */
+export function toPayloadPreview(
+  payload: Record<string, unknown>,
+): IncrementPayloadPreview | null {
+  const parsed = payloadPreviewSchema.safeParse(payload);
+  if (parsed.success) return parsed.data;
+
+  void clientLogger.warn(
+    { error: parsed.error },
+    "toPayloadPreview - unexpected payload",
+  );
+  return null;
+}
+
 export type IncrementStats = z.infer<typeof statsSchema>;
 export type InvalidRow = z.infer<typeof invalidRowSchema>;
 export type IncrementParseResponse = z.infer<typeof parseResponseSchema>;
