@@ -335,7 +335,6 @@ export type ReadIncrementAggregatorResult =
   | {
       ok: true;
       aggregator: IncrementAggregator;
-      hasDoubleProfile: boolean;
     }
   | { ok: false; error: "aggregator_not_found" | "internal_error" };
 
@@ -349,7 +348,7 @@ export async function readIncrementAggregator(
   try {
     const row = await getDb().query.aggregators.findFirst({
       where: { id: aggregatorId },
-      columns: { createdAt: false, updatedAt: false },
+      columns: { hasDoubleProfile: false, createdAt: false, updatedAt: false },
       with: {
         users: {
           columns: {
@@ -366,12 +365,8 @@ export async function readIncrementAggregator(
 
     if (!row) return { ok: false, error: "aggregator_not_found" };
 
-    const { id, hasDoubleProfile, ...fields } = row;
-    return {
-      ok: true,
-      aggregator: { ...fields, id: String(id) },
-      hasDoubleProfile,
-    };
+    const { id, ...fields } = row;
+    return { ok: true, aggregator: { ...fields, id: String(id) } };
   } catch (error) {
     logServerError(error, "readIncrementAggregator - database error", {
       aggregatorId,

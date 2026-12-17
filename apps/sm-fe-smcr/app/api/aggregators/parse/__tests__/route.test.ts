@@ -51,7 +51,6 @@ describe("POST /api/aggregators/parse", () => {
     readIncrementAggregator.mockResolvedValue({
       ok: true,
       aggregator,
-      hasDoubleProfile: false,
     });
     checkSelfcareUniqueness.mockResolvedValue({
       ok: true,
@@ -174,29 +173,21 @@ describe("POST /api/aggregators/parse", () => {
   });
 
   it.each([
-    ["Selfcare finds a double profile", "double_profile", false],
-    ["the DB flag forces it", "unique", true],
-  ])(
-    "sends doubleProfile=true when %s",
-    async (_, status, hasDoubleProfile) => {
-      checkSelfcareUniqueness.mockResolvedValue({
-        ok: true,
-        status,
-        institutionsCount: 2,
-      });
-      readIncrementAggregator.mockResolvedValue({
-        ok: true,
-        aggregator,
-        hasDoubleProfile,
-      });
+    ["Selfcare finds a double profile", "double_profile", "true"],
+    ["Selfcare finds a single profile", "unique", "false"],
+  ])("follows Selfcare only: %s", async (_, status, expected) => {
+    checkSelfcareUniqueness.mockResolvedValue({
+      ok: true,
+      status,
+      institutionsCount: status === "unique" ? 1 : 2,
+    });
 
-      await POST(parseRequest({ aggregatorId: "7", file: csv() }));
+    await POST(parseRequest({ aggregatorId: "7", file: csv() }));
 
-      expect(callAggregatorFn.mock.calls[0][1].get("doubleProfile")).toBe(
-        "true",
-      );
-    },
-  );
+    expect(callAggregatorFn.mock.calls[0][1].get("doubleProfile")).toBe(
+      expected,
+    );
+  });
 
   it("returns 500 when the uniqueness check fails on the database", async () => {
     checkSelfcareUniqueness.mockResolvedValue({

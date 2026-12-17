@@ -20,7 +20,6 @@ const row = {
   id: 7,
   description: "Ente",
   taxCode: "12345678901",
-  hasDoubleProfile: true,
   users: [
     {
       taxCode: "RSSMRA80A01H501U",
@@ -40,7 +39,6 @@ describe("readIncrementAggregator", () => {
 
     expect(result).toEqual({
       ok: true,
-      hasDoubleProfile: true,
       aggregator: {
         id: "7",
         description: "Ente",
@@ -49,7 +47,10 @@ describe("readIncrementAggregator", () => {
       },
     });
     expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 7 } }),
+      expect.objectContaining({
+        where: { id: 7 },
+        columns: expect.objectContaining({ hasDoubleProfile: false }),
+      }),
     );
   });
 
