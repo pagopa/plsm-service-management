@@ -40,6 +40,7 @@ import {
 import clientLogger from "@/lib/logger/logger.client";
 import { cn } from "@/lib/utils";
 
+import { AggregatorPayloadPreview } from "./aggregator-payload-preview";
 import { Notice } from "./notice";
 
 const rejectionMessages: Record<string, string> = {
@@ -286,94 +287,99 @@ export function AggregatorCsvUpload({ aggregatorId }: Props) {
   };
 
   return (
-    <Card className="flex w-full flex-col gap-4 p-6">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold">CSV degli enti aggregati</h2>
-        <p className="text-muted-foreground text-sm">
-          Il file deve contenere le colonne:
-        </p>
-        <ColumnList columns={CSV_COLUMNS} />
-        <p className="text-muted-foreground text-xs">
-          Per gli aggregatori con origine IPA serve anche la colonna{" "}
-          <code className="font-mono">{CSV_COLUMN_IPA}</code>.
-        </p>
-      </div>
+    <>
+      <Card className="flex w-full flex-col gap-4 p-6">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-base font-semibold">CSV degli enti aggregati</h2>
+          <p className="text-muted-foreground text-sm">
+            Il file deve contenere le colonne:
+          </p>
+          <ColumnList columns={CSV_COLUMNS} />
+          <p className="text-muted-foreground text-xs">
+            Per gli aggregatori con origine IPA serve anche la colonna{" "}
+            <code className="font-mono">{CSV_COLUMN_IPA}</code>.
+          </p>
+        </div>
 
-      <div
-        {...getRootProps({
-          className: cn(
-            "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors outline-none",
-            "hover:bg-muted/50 focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-            isDragActive && "border-primary bg-primary/5",
-            isBusy && "cursor-not-allowed opacity-60",
-          ),
-        })}
-      >
-        <input {...getInputProps()} />
-        <UploadIcon className="text-muted-foreground size-8" />
-        <p className="text-sm font-medium">
-          {isDragActive
-            ? "Rilascia qui il file"
-            : "Trascina qui il file CSV o fai clic per selezionarlo"}
-        </p>
-        <p className="text-muted-foreground text-xs">
-          Solo file .csv, massimo 5 MB
-        </p>
-      </div>
+        <div
+          {...getRootProps({
+            className: cn(
+              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors outline-none",
+              "hover:bg-muted/50 focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+              isDragActive && "border-primary bg-primary/5",
+              isBusy && "cursor-not-allowed opacity-60",
+            ),
+          })}
+        >
+          <input {...getInputProps()} />
+          <UploadIcon className="text-muted-foreground size-8" />
+          <p className="text-sm font-medium">
+            {isDragActive
+              ? "Rilascia qui il file"
+              : "Trascina qui il file CSV o fai clic per selezionarlo"}
+          </p>
+          <p className="text-muted-foreground text-xs">
+            Solo file .csv, massimo 5 MB
+          </p>
+        </div>
 
-      {rejection && <Notice tone="error">{rejection}</Notice>}
+        {rejection && <Notice tone="error">{rejection}</Notice>}
 
-      {file && (
-        <div className="flex items-center gap-3 rounded-md border px-3 py-2">
-          <FileTextIcon className="text-muted-foreground size-5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{file.name}</p>
-            <p className="text-muted-foreground text-xs">
-              {formatFileSize(file.size)}
-            </p>
+        {file && (
+          <div className="flex items-center gap-3 rounded-md border px-3 py-2">
+            <FileTextIcon className="text-muted-foreground size-5 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{file.name}</p>
+              <p className="text-muted-foreground text-xs">
+                {formatFileSize(file.size)}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onRemove}
+              disabled={isBusy}
+              aria-label={`Rimuovi ${file.name}`}
+            >
+              <XIcon />
+            </Button>
           </div>
+        )}
+
+        <div className="flex justify-end">
           <Button
             type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onRemove}
-            disabled={isBusy}
-            aria-label={`Rimuovi ${file.name}`}
+            variant={result?.ok ? "outline" : "pagopaprimary"}
+            onClick={onParse}
+            disabled={!file || isBusy}
           >
-            <XIcon />
+            {isParsing ? <Spinner /> : <FileUpIcon />}
+            {isParsing
+              ? "Elaborazione in corso…"
+              : result?.ok
+                ? "Rielabora CSV"
+                : "Elabora CSV"}
           </Button>
         </div>
+
+        {result && <ParseOutcome result={result} />}
+      </Card>
+
+      {result?.ok && (
+        <AggregatorPayloadPreview payload={result.data.payload}>
+          {submission ? (
+            <SubmitOutcome result={submission} />
+          ) : (
+            <SubmitConfirmation
+              stats={result.data.stats}
+              isSubmitting={isSubmitting}
+              onConfirm={onSubmit}
+            />
+          )}
+        </AggregatorPayloadPreview>
       )}
-
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          variant={result?.ok ? "outline" : "pagopaprimary"}
-          onClick={onParse}
-          disabled={!file || isBusy}
-        >
-          {isParsing ? <Spinner /> : <FileUpIcon />}
-          {isParsing
-            ? "Elaborazione in corso…"
-            : result?.ok
-              ? "Rielabora CSV"
-              : "Elabora CSV"}
-        </Button>
-      </div>
-
-      {result && <ParseOutcome result={result} />}
-
-      {result?.ok &&
-        (submission ? (
-          <SubmitOutcome result={submission} />
-        ) : (
-          <SubmitConfirmation
-            stats={result.data.stats}
-            isSubmitting={isSubmitting}
-            onConfirm={onSubmit}
-          />
-        ))}
-    </Card>
+    </>
   );
 }
 
@@ -494,7 +500,8 @@ function ParseOutcome({ result }: { result: ParseAggregatorIncrementResult }) {
           {stats.included === 1
             ? "1 ente aggregato incluso"
             : `${stats.included} enti aggregati inclusi`}{" "}
-          nel payload. Controlla i dati e invia a Selfcare.
+          nel payload. Controlla l&apos;anteprima qui sotto prima
+          dell&apos;invio.
         </p>
       </Notice>
 
