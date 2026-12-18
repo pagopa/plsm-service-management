@@ -130,7 +130,10 @@ export type IncrementPayloadPreview = z.infer<typeof payloadPreviewSchema>;
 export type IncrementPayloadAggregate =
   IncrementPayloadPreview["aggregates"][number];
 
-/** null se il payload non ha la forma attesa: resta visibile solo il JSON. */
+/**
+ * null se il payload non ha la forma attesa: resta visibile solo il JSON e
+ * l'invio è bloccato.
+ */
 export function toPayloadPreview(
   payload: Record<string, unknown>,
 ): IncrementPayloadPreview | null {

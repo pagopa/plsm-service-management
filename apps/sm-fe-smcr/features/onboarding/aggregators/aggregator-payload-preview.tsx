@@ -36,7 +36,10 @@ const ROLE_LABELS: Record<string, string> = {
 
 type Props = {
   payload: Record<string, unknown>;
-  /** Azioni in fondo all'anteprima: invio a Selfcare ed esito. */
+  /**
+   * Azioni in fondo all'anteprima: invio a Selfcare ed esito. Mostrate solo
+   * con il riepilogo disponibile: un payload che non si può rivedere non si invia.
+   */
   children: ReactNode;
 };
 
@@ -60,16 +63,18 @@ export function AggregatorPayloadPreview({ payload, children }: Props) {
           <AggregatesSection aggregates={preview.aggregates} />
         </>
       ) : (
-        <Notice tone="warning">
+        <Notice tone="error">
           <p>
-            Riepilogo non disponibile: controlla i dati nel JSON del payload.
+            Riepilogo non disponibile: il payload non ha la forma attesa e non
+            può essere inviato. Controlla il JSON qui sotto e contatta il
+            supporto tecnico.
           </p>
         </Notice>
       )}
 
       <PayloadJson payload={payload} />
 
-      {children}
+      {preview && children}
     </Card>
   );
 }
