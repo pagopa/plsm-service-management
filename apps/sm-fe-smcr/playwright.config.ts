@@ -1,4 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
+import { serverEnv } from "./config/env";
+import { authEnv } from "./e2e/auth-env";
+
+// Explicitly empty values take precedence over the developer's .env files.
+const emptyServerEnv = Object.fromEntries(
+  Object.keys(serverEnv).map((key) => [key, ""]),
+);
 
 const host = "127.0.0.1";
 const port = 3100;
@@ -19,10 +26,11 @@ export default defineConfig({
     reuseExistingServer: false,
     gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
     env: {
+      ...emptyServerEnv,
+      ...authEnv,
       AUTH_FUNCTION_BASE_URL: "",
-      DATABASE_URL: "",
-      FE_SMCR_LOGS_ENDPOINT: "",
       NEXT_PUBLIC_APP_URL: baseURL,
+      SMCR_E2E: "1",
     },
   },
 });

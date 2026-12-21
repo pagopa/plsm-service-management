@@ -33,11 +33,25 @@ yarn workspace sm-fe-smcr test:e2e
 Playwright starts and stops its own Next.js development server at
 `http://127.0.0.1:3100`. Stop any running `next dev` for this workspace first:
 Next.js locks the development build directory even when the ports differ.
-The anonymous login smoke test needs no database, Docker or Microsoft credentials.
+The login and access fixtures need no database, Docker or Microsoft credentials.
 
 Use `test:e2e:ui` for interactive runs, `test:e2e:debug` for the inspector and
 `test:e2e:report` to open the last HTML report. Failed tests retain a screenshot
 and a trace in `test-results/`.
+
+### Authenticated tests
+
+Import `test` and `expect` from `../fixtures/auth` in `e2e/tests/`. Call
+`await loginAs("operator")` before navigating, or pass `{ expired: true }` as
+the second argument to simulate an expired session. Available profiles are
+`admin`, `operator`, `viewer` and `noPermissions` in `e2e/fixtures/users.ts`.
+
+Playwright signs the session cookie with a test-only key and clears the app's
+server settings before starting Next.js. Only the E2E development server
+substitutes fixture data for `@/lib/auth/access-data`. Session validation,
+route guards and sidebar filtering still run in the app. The browser fixture
+intercepts membership requests for the selected user and client log writes.
+Other database-backed features need their own fixtures.
 
 ## Database
 

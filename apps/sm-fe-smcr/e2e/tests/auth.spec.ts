@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures/auth";
 
 test("the homepage shows the Microsoft sign-in button to anonymous users", async ({
   page,
