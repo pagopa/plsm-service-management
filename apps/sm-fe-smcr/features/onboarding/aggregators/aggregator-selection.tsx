@@ -1,8 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
-import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -12,15 +9,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  type VerifyAggregatorErrorCode,
-  type VerifyAggregatorResult,
-  verifyAggregatorUniqueness,
+import type {
+  VerifyAggregatorErrorCode,
+  VerifyAggregatorResult,
 } from "@/lib/actions/aggregators.action";
-import clientLogger from "@/lib/logger/logger.client";
 import type { AggregatorOption } from "@/lib/services/aggregators.service";
 
-import { AggregatorCsvUpload } from "./aggregator-csv-upload";
 import { Notice } from "./notice";
 
 const errorMessages: Record<VerifyAggregatorErrorCode, string> = {
@@ -36,76 +30,51 @@ const errorMessages: Record<VerifyAggregatorErrorCode, string> = {
 
 type Props = {
   aggregators: AggregatorOption[];
+  selectedId: string;
+  onSelect: (value: string) => void;
+  isVerifying: boolean;
+  verification: VerifyAggregatorResult | null;
+  disabled: boolean;
 };
 
-export function AggregatorSelection({ aggregators }: Props) {
-  const [selectedId, setSelectedId] = useState("");
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [result, setResult] = useState<VerifyAggregatorResult | null>(null);
-
-  const onSelect = async (value: string) => {
-    setSelectedId(value);
-    setResult(null);
-    setIsVerifying(true);
-
-    try {
-      setResult(await verifyAggregatorUniqueness(Number(value)));
-    } catch (error) {
-      void clientLogger.error(
-        { error, info: { metadata: { aggregatorId: value } } },
-        "verifyAggregatorUniqueness - failed",
-      );
-      setResult({ ok: false, error: "internal_error" });
-    } finally {
-      setIsVerifying(false);
-    }
-  };
-
-  const isUnique = result?.ok === true && result.status === "unique";
-
+export function AggregatorSelection({
+  aggregators,
+  selectedId,
+  onSelect,
+  isVerifying,
+  verification,
+  disabled,
+}: Props) {
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
-      <Card className="flex w-full flex-col gap-4 p-6">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="aggregator-select">Ente aggregatore</Label>
-          <Select
-            value={selectedId}
-            onValueChange={onSelect}
-            disabled={isVerifying}
-          >
-            <SelectTrigger id="aggregator-select" className="w-full">
-              <SelectValue placeholder="Seleziona un ente aggregatore" />
-            </SelectTrigger>
-            <SelectContent>
-              {aggregators.map((aggregator) => (
-                <SelectItem key={aggregator.id} value={String(aggregator.id)}>
-                  {aggregator.description}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="aggregator-select">Ente aggregatore</Label>
+        <Select value={selectedId} onValueChange={onSelect} disabled={disabled}>
+          <SelectTrigger id="aggregator-select" className="w-full">
+            <SelectValue placeholder="Seleziona un ente aggregatore" />
+          </SelectTrigger>
+          <SelectContent>
+            {aggregators.map((aggregator) => (
+              <SelectItem key={aggregator.id} value={String(aggregator.id)}>
+                {aggregator.description}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {isVerifying && (
+        <div
+          role="status"
+          className="text-muted-foreground flex items-center gap-2 text-sm"
+        >
+          <Spinner />
+          <span>Verifica dell&apos;ente su Selfcare in corso…</span>
         </div>
-
-        {isVerifying && (
-          <div
-            role="status"
-            className="text-muted-foreground flex items-center gap-2 text-sm"
-          >
-            <Spinner />
-            <span>Verifica dell&apos;ente su Selfcare in corso…</span>
-          </div>
-        )}
-
-        {result && <UniquenessOutcome result={result} />}
-      </Card>
-
-      {isUnique && (
-        <AggregatorCsvUpload
-          key={selectedId}
-          aggregatorId={Number(selectedId)}
-        />
       )}
-    </div>
+
+      {verification && <UniquenessOutcome result={verification} />}
+    </section>
   );
 }
 
