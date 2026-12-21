@@ -34,6 +34,8 @@ Playwright starts and stops its own Next.js development server at
 `http://127.0.0.1:3100`. Stop any running `next dev` for this workspace first:
 Next.js locks the development build directory even when the ports differ.
 The login and access fixtures need no database, Docker or Microsoft credentials.
+The E2E server uses `e2e/mocks/google-fonts.mock.json` instead of fetching
+Google Fonts. Update the URL in that file if the layout font or weights change.
 
 Use `test:e2e:ui` for interactive runs, `test:e2e:debug` for the inspector and
 `test:e2e:report` to open the last HTML report. Failed tests retain a screenshot
@@ -52,6 +54,18 @@ substitutes fixture data for `@/lib/auth/access-data`. Session validation,
 route guards and sidebar filtering still run in the app. The browser fixture
 intercepts membership requests for the selected user and client log writes.
 Other database-backed features need their own fixtures.
+
+### Continuous integration
+
+`CI - SM-FE-SMCR` runs the suite in headless Chromium after the production
+build. Playwright starts a separate development server for the E2E fixtures.
+If the suite fails, download the `sm-fe-smcr-playwright-report` artifact from
+the workflow run within seven days. Extract it and open the HTML report,
+including screenshots and traces, from the repository root:
+
+```bash
+yarn workspace sm-fe-smcr test:e2e:report /absolute/path/to/extracted-report
+```
 
 ## Database
 
