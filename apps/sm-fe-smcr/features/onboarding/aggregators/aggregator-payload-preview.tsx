@@ -20,10 +20,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  type IncrementPayloadAggregate,
-  type IncrementPayloadPreview,
-  toPayloadPreview,
+import type {
+  IncrementPayloadAggregate,
+  IncrementPayloadPreview,
 } from "@/lib/aggregators/increment";
 
 import { Notice } from "./notice";
@@ -37,15 +36,13 @@ const ROLE_LABELS: Record<string, string> = {
 type Props = {
   payload: Record<string, unknown>;
   /**
-   * Azioni in fondo all'anteprima: invio a Selfcare ed esito. Mostrate solo
-   * con il riepilogo disponibile: un payload che non si può rivedere non si invia.
+   * Da `toPayloadPreview`: null se il payload non ha la forma attesa. Resta
+   * solo il JSON e chi usa il componente non deve permettere l'invio.
    */
-  children: ReactNode;
+  preview: IncrementPayloadPreview | null;
 };
 
-export function AggregatorPayloadPreview({ payload, children }: Props) {
-  const preview = useMemo(() => toPayloadPreview(payload), [payload]);
-
+export function AggregatorPayloadPreview({ payload, preview }: Props) {
   return (
     <Card className="flex w-full flex-col gap-6 p-6">
       <div className="flex flex-col gap-1">
@@ -73,8 +70,6 @@ export function AggregatorPayloadPreview({ payload, children }: Props) {
       )}
 
       <PayloadJson payload={payload} />
-
-      {preview && children}
     </Card>
   );
 }

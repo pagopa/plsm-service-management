@@ -4,7 +4,7 @@ import { Settings2Icon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AggregatorSelection } from "@/features/onboarding/aggregators/aggregator-selection";
+import { AggregatorIncrementWizard } from "@/features/onboarding/aggregators/aggregator-increment-wizard";
 import { AggregatorsRegistry } from "@/features/onboarding/aggregators/aggregators-registry";
 import { readAggregatorOptions } from "@/lib/services/aggregators.service";
 import {
@@ -48,7 +48,7 @@ export default function AggregatorsPage() {
         </Breadcrumb>
       </div>
 
-      <div className="mt-4 flex flex-col gap-6 md:mt-6">
+      <div className="mx-auto mt-4 flex w-full max-w-4xl flex-col gap-6 md:mt-6">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-bold tracking-tight">
@@ -90,5 +90,5 @@ async function AggregatorsContent() {
     return <AggregatorsRegistry aggregators={[]} />;
   }
 
-  return <AggregatorSelection aggregators={data} />;
+  return <AggregatorIncrementWizard aggregators={data} />;
 }
