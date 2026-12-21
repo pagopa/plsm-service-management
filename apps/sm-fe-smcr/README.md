@@ -21,6 +21,24 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Inter, a custom Google Font.
 
+## End-to-end tests
+
+From the repository root, install Chromium once and run the Playwright suite:
+
+```bash
+yarn workspace sm-fe-smcr playwright install chromium
+yarn workspace sm-fe-smcr test:e2e
+```
+
+Playwright starts and stops its own Next.js development server at
+`http://127.0.0.1:3100`. Stop any running `next dev` for this workspace first:
+Next.js locks the development build directory even when the ports differ.
+The anonymous login smoke test needs no database, Docker or Microsoft credentials.
+
+Use `test:e2e:ui` for interactive runs, `test:e2e:debug` for the inspector and
+`test:e2e:report` to open the last HTML report. Failed tests retain a screenshot
+and a trace in `test-results/`.
+
 ## Database
 
 Database access uses Drizzle with a shared `pg` pool, created lazily by `getDb()`
