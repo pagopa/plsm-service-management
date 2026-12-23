@@ -33,7 +33,7 @@ export const PspData = () => {
             control={form.control}
             name="businessRegisterNumber"
             render={({ field }) => (
-              <FormItem>
+              <FormItem required={!isStepThree}>
                 <FormLabel>businessRegisterNumber</FormLabel>
                 <FormControl>
                   <Input
@@ -56,7 +56,7 @@ export const PspData = () => {
                 control={form.control}
                 name="abiCode"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>abiCode</FormLabel>
                     <FormControl>
                       <Input
@@ -79,7 +79,7 @@ export const PspData = () => {
                 control={form.control}
                 name="pec"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>pec</FormLabel>
                     <FormControl>
                       <Input
@@ -102,7 +102,7 @@ export const PspData = () => {
                 control={form.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>email</FormLabel>
                     <FormControl>
                       <Input
@@ -127,7 +127,7 @@ export const PspData = () => {
                 control={form.control}
                 name="address"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>address</FormLabel>
                     <FormControl>
                       <Input
@@ -150,7 +150,7 @@ export const PspData = () => {
                 control={form.control}
                 name="legalRegisterNumber"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>legalRegisterNumber</FormLabel>
                     <FormControl>
                       <Input
@@ -175,7 +175,7 @@ export const PspData = () => {
                 control={form.control}
                 name="legalRegisterName"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>legalRegisterName</FormLabel>
                     <FormControl>
                       <Input
@@ -235,7 +235,7 @@ export const PspData = () => {
                 control={form.control}
                 name="code"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>code</FormLabel>
                     <FormControl>
                       <Input
@@ -258,7 +258,7 @@ export const PspData = () => {
                 control={form.control}
                 name="desc"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>desc</FormLabel>
                     <FormControl>
                       <Input

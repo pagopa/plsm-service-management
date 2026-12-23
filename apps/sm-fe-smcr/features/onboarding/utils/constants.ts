@@ -1,11 +1,19 @@
 import { ProductOptions } from "../types/productType";
 import { RoleOptions } from "../types/roleType";
+import type { Step } from "../hooks/useStep";
 
 export const outputOptions = ["clipboard", "uat", "prod"] as const;
 export type OutputOption = (typeof outputOptions)[number];
 
 export const environmentValues = ["prod", "uat"] as const;
 export type Environment = (typeof environmentValues)[number];
+
+export const onboardingStepLabels: Record<Step, string> = {
+  1: "Ente",
+  2: "Utenti",
+  3: "Riepilogo",
+  4: "Contratto",
+};
 
 export const stepThreeOutputOptions = ["clipboard", "invia"] as const;
 export type StepThreeOutputOption = (typeof stepThreeOutputOptions)[number];

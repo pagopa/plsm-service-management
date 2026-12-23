@@ -75,9 +75,12 @@ export default function Page() {
           </div>
           <div className="flex gap-2 items-end">
             <div className="flex-1 space-y-2">
-              <Label htmlFor="taxCode">Codice Fiscale</Label>
+              <Label htmlFor="taxCode" required>
+                Codice Fiscale
+              </Label>
               <Input
                 id="taxCode"
+                aria-required
                 value={taxCode}
                 onChange={(e) => setTaxCode(e.target.value)}
                 placeholder="Inserisci codice fiscale..."

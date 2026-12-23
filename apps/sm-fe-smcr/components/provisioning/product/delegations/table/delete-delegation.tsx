@@ -95,7 +95,7 @@ export default function DeleteDelegation({
 
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
-              <Button type="button" variant="outline" disabled={isPending}>
+              <Button type="button" variant="destructive" disabled={isPending}>
                 Annulla
               </Button>
             </AlertDialogCancel>

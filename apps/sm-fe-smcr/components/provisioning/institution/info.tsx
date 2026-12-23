@@ -421,7 +421,7 @@ export default function InstitutionInfo({
               <>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="destructive"
                   size="icon"
                   className="size-8"
                   onClick={cancelEditing}

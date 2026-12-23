@@ -47,12 +47,7 @@ export default function QueueAlertDialog({ isPending, formRef }: Props) {
         <AlertDialogFooter>
           <AlertDialogCancel>Annulla</AlertDialogCancel>
           <AlertDialogAction asChild>
-            <Button
-              variant="secondary"
-              size="sm"
-              type="submit"
-              onClick={handleClick}
-            >
+            <Button size="sm" type="submit" onClick={handleClick}>
               {isPending ? <Spinner /> : "Conferma"}
             </Button>
           </AlertDialogAction>

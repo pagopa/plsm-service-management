@@ -3,7 +3,6 @@
 "use client";
 
 import * as React from "react";
-import * as LabelPrimitive from "@radix-ui/react-label";
 import { Slot } from "@radix-ui/react-slot";
 import {
   Controller,
@@ -55,10 +54,11 @@ const useFormField = () => {
     throw new Error("useFormField should be used within <FormField>");
   }
 
-  const { id } = itemContext;
+  const { id, required } = itemContext;
 
   return {
     id,
+    required,
     name: fieldContext.name,
     formItemId: `${id}-form-item`,
     formDescriptionId: `${id}-form-item-description`,
@@ -69,17 +69,22 @@ const useFormField = () => {
 
 type FormItemContextValue = {
   id: string;
+  required: boolean;
 };
 
 const FormItemContext = React.createContext<FormItemContextValue>(
   {} as FormItemContextValue,
 );
 
-function FormItem({ className, ...props }: React.ComponentProps<"div">) {
+function FormItem({
+  className,
+  required = false,
+  ...props
+}: React.ComponentProps<"div"> & { required?: boolean }) {
   const id = React.useId();
 
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={{ id, required }}>
       <div
         data-slot="form-item"
         className={cn("grid gap-2", className)}
@@ -89,16 +94,18 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// L'obbligatorietà si dichiara su FormItem: così asterisco e aria-required restano allineati.
 function FormLabel({
   className,
   ...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  const { error, formItemId } = useFormField();
+}: Omit<React.ComponentProps<typeof Label>, "required">) {
+  const { error, formItemId, required } = useFormField();
 
   return (
     <Label
       data-slot="form-label"
       data-error={!!error}
+      required={required}
       className={cn("data-[error=true]:text-destructive", className)}
       htmlFor={formItemId}
       {...props}
@@ -107,13 +114,14 @@ function FormLabel({
 }
 
 function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
-  const { error, formItemId, formDescriptionId, formMessageId } =
+  const { error, formItemId, formDescriptionId, formMessageId, required } =
     useFormField();
 
   return (
     <Slot
       data-slot="form-control"
       id={formItemId}
+      aria-required={required || undefined}
       aria-describedby={
         !error
           ? `${formDescriptionId}`

@@ -16,10 +16,7 @@ export default function UnauthorizedPage() {
           <br />
           Se pensi si tratti di un errore, contatta l’amministratore.
         </p>
-        <Button
-          asChild
-          className="bg-red-600 hover:bg-red-700 transition-colors"
-        >
+        <Button asChild>
           <a href="/api/auth/logout">Effettua il Login</a>
         </Button>
       </div>

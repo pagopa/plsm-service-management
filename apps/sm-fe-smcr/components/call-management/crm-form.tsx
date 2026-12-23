@@ -23,6 +23,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import {
+  RequiredFieldsNote,
+  RequiredMark,
+} from "@/components/ui/required-mark";
 import type { Institution } from "@/lib/services/institution.service";
 import { LoaderCircleIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
@@ -179,6 +183,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
         onSubmit={form.handleSubmit(onSubmit)}
         className="flex flex-col gap-6 w-full"
       >
+        <RequiredFieldsNote />
         <FieldSet className="pt-4">
           <FieldGroup>
             <div className="space-y-2">
@@ -190,7 +195,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
               control={form.control}
               name="dynamicsEnvironment"
               render={({ field }) => (
-                <FormItem>
+                <FormItem required>
                   <FormLabel htmlFor="dynamics-environment">Ambiente</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
@@ -215,7 +220,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
               control={form.control}
               name="subject"
               render={({ field }) => (
-                <FormItem>
+                <FormItem required>
                   <FormLabel htmlFor="subject">Nome Call</FormLabel>
                   <FormControl>
                     <Input
@@ -234,7 +239,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                 control={form.control}
                 name="startDate"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required>
                     <FormLabel htmlFor="startDate">Data Inizio</FormLabel>
                     <FormControl>
                       <Input id="startDate" type="date" {...field} />
@@ -247,7 +252,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                 control={form.control}
                 name="startTime"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required>
                     <FormLabel htmlFor="startTime">Ora Inizio</FormLabel>
                     <FormControl>
                       <Input id="startTime" type="time" step={60} {...field} />
@@ -260,7 +265,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                 control={form.control}
                 name="endDate"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required>
                     <FormLabel htmlFor="endDate">Data Fine</FormLabel>
                     <FormControl>
                       <Input id="endDate" type="date" {...field} />
@@ -273,7 +278,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                 control={form.control}
                 name="endTime"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required>
                     <FormLabel htmlFor="endTime">Ora Fine</FormLabel>
                     <FormControl>
                       <Input id="endTime" type="time" step={60} {...field} />
@@ -288,7 +293,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
               control={form.control}
               name="productId"
               render={({ field }) => (
-                <FormItem>
+                <FormItem required>
                   <FormLabel htmlFor="product">Prodotto</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
@@ -313,7 +318,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
               control={form.control}
               name="institutionIdSelfcare"
               render={({ field }) => (
-                <FormItem>
+                <FormItem required>
                   <FormLabel htmlFor="institution">
                     Seleziona Istituzione
                   </FormLabel>
@@ -344,7 +349,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
               control={form.control}
               name="link"
               render={({ field }) => (
-                <FormItem>
+                <FormItem required>
                   <FormLabel htmlFor="link">Link al Diario</FormLabel>
                   <FormControl>
                     <Input id="link" placeholder="https://..." {...field} />
@@ -356,7 +361,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label>Elenco Partecipanti</Label>
+                <Label required>Elenco Partecipanti</Label>
                 <Button
                   type="button"
                   variant="outline"
@@ -377,11 +382,15 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-muted/50">
-                      <th className="text-left p-2 font-medium">Nome</th>
-                      <th className="text-left p-2 font-medium">Cognome</th>
+                      <th className="text-left p-2 font-medium">
+                        Nome <RequiredMark />
+                      </th>
+                      <th className="text-left p-2 font-medium">
+                        Cognome <RequiredMark />
+                      </th>
                       <th className="text-left p-2 font-medium">Email</th>
                       <th className="text-left p-2 font-medium">
-                        Tipologia Referente
+                        Tipologia Referente <RequiredMark />
                       </th>
                       <th className="w-10 p-2" />
                     </tr>
@@ -397,6 +406,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                               <FormControl>
                                 <Input
                                   placeholder="Nome"
+                                  aria-required
                                   className="h-8 border-0 bg-transparent shadow-none focus-visible:ring-0"
                                   {...f}
                                 />
@@ -412,6 +422,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                               <FormControl>
                                 <Input
                                   placeholder="Cognome"
+                                  aria-required
                                   className="h-8 border-0 bg-transparent shadow-none focus-visible:ring-0"
                                   {...f}
                                 />
@@ -456,7 +467,10 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
                                   onValueChange={f.onChange}
                                   value={f.value}
                                 >
-                                  <SelectTrigger className="h-8 border-0 bg-transparent shadow-none w-full min-w-[120px]">
+                                  <SelectTrigger
+                                    aria-required
+                                    className="h-8 border-0 bg-transparent shadow-none w-full min-w-[120px]"
+                                  >
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -588,7 +602,7 @@ export default function CRMForm({ taxCode, institutions }: CRMFormProps) {
               control={form.control}
               name="location"
               render={({ field }) => (
-                <FormItem>
+                <FormItem required>
                   <FormLabel htmlFor="location">Luogo</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>

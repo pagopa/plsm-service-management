@@ -21,7 +21,9 @@ export const stepFourHeaderColumns: ColumnDef<HeaderType>[] = [
   {
     accessorKey: "taxcode",
     header: () => (
-      <div className=" text-white font-bold text-center">Codice Fiscale</div>
+      <div className="text-foreground font-bold text-center">
+        Codice Fiscale
+      </div>
     ),
     cell: ({ row }) => (
       <div className="text-center">{row.getValue("taxcode")}</div>
@@ -30,7 +32,7 @@ export const stepFourHeaderColumns: ColumnDef<HeaderType>[] = [
   {
     accessorKey: "subunit",
     header: () => (
-      <div className="text-white font-bold text-center">Tipologia</div>
+      <div className="text-foreground font-bold text-center">Tipologia</div>
     ),
     cell: ({ row }) => (
       <div className="text-center">{row.getValue("subunit")}</div>
@@ -46,7 +48,9 @@ export const stepFourHeaderColumns: ColumnDef<HeaderType>[] = [
   {
     accessorKey: "businessName",
     header: () => (
-      <div className="text-white font-bold text-center">Ragione Sociale</div>
+      <div className="text-foreground font-bold text-center">
+        Ragione Sociale
+      </div>
     ),
     cell: ({ row }) => (
       <div className="text-center">{row.getValue("businessName")}</div>
@@ -62,7 +66,7 @@ export const stepFourHeaderColumns: ColumnDef<HeaderType>[] = [
   {
     accessorKey: "product",
     header: () => (
-      <div className="text-white font-bold text-center">Prodotto</div>
+      <div className="text-foreground font-bold text-center">Prodotto</div>
     ),
     cell: ({ row }) => (
       <div className="text-center">

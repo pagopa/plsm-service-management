@@ -350,7 +350,7 @@ export default function RequestAccessForm({
                       )}
                     </Button>
 
-                    <Button asChild type="button" variant="outline">
+                    <Button asChild type="button" variant="destructive">
                       <Link href="/">Annulla</Link>
                     </Button>
                   </div>

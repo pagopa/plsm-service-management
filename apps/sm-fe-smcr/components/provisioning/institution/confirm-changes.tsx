@@ -123,7 +123,7 @@ export default function ConfirmChanges({
 
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="destructive">
               Annulla
             </Button>
           </AlertDialogCancel>

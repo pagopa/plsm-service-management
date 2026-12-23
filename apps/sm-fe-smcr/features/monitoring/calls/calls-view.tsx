@@ -291,7 +291,7 @@ export function CallsView() {
               {!isDefaultForm(form) && (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="destructive"
                   disabled={isPending}
                   onClick={clearFilters}
                 >

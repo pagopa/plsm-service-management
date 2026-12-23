@@ -53,6 +53,7 @@ import { OnboardingStatusTable } from "./OnboardingStatusTable";
 import { useFormContext } from "../context/FormContext";
 import { getStepOneData } from "../utils/getStepData";
 import { Form } from "@/components/ui/form";
+import { RequiredFieldsNote } from "@/components/ui/required-mark";
 
 type Props = {
   style?: React.CSSProperties;
@@ -441,6 +442,7 @@ function StepOne({ children, ...props }: Props) {
                 subunitCode={formData.subunitCode}
               />
             )}
+            {!isStepThree && <RequiredFieldsNote />}
             {!isStepThree && (
               <Product productOptionsToDisplay={productOptionsToDisplay} />
             )}

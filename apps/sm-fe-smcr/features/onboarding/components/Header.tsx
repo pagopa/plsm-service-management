@@ -17,7 +17,7 @@ function Header({
   subunitCode,
 }: Props) {
   return (
-    <div className=" ui:bg-pagopa-primary ui:text-white py-12">
+    <div className="py-12">
       <DataTable
         columns={stepFourHeaderColumns}
         className="no-border-table"

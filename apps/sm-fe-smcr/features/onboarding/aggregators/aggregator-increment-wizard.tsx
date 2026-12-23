@@ -15,7 +15,7 @@ import {
   Stepper,
   StepperIndicator,
   StepperItem,
-  StepperSeparator,
+  StepperTitle,
 } from "@/components/ui/stepper";
 import {
   type VerifyAggregatorResult,
@@ -203,24 +203,22 @@ export function AggregatorIncrementWizard({ aggregators }: Props) {
 
   return (
     <div ref={containerRef} className="flex w-full scroll-mt-4 flex-col gap-6">
-      <Stepper value={step} role="list" aria-label="Passaggi dell'increment">
+      <Stepper
+        value={step}
+        aria-label="Passaggi dell'increment"
+        className="max-w-md"
+      >
         {STEPS.map((item) => (
           <StepperItem
             key={item}
             step={item}
             loading={isBusy}
             completed={item === 3 && submission?.ok === true}
-            role="listitem"
-            aria-current={item === step ? "step" : undefined}
-            className="not-last:flex-1"
           >
-            <div className="flex items-center gap-2">
-              <StepperIndicator />
-              <span className="group-data-[state=inactive]/step:text-muted-foreground text-sm font-medium whitespace-nowrap max-sm:sr-only">
-                {STEP_TITLES[item]}
-              </span>
-            </div>
-            {item < STEPS.length && <StepperSeparator className="mx-4" />}
+            <StepperIndicator />
+            <StepperTitle className="whitespace-nowrap">
+              {STEP_TITLES[item]}
+            </StepperTitle>
           </StepperItem>
         ))}
       </Stepper>

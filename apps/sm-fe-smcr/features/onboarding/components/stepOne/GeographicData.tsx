@@ -27,7 +27,7 @@ export const GeographicData = () => {
                 control={form.control}
                 name="registeredOffice"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>Sede legale</FormLabel>
                     <FormControl>
                       <Input
@@ -50,7 +50,7 @@ export const GeographicData = () => {
                 control={form.control}
                 name="city"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>Città</FormLabel>
                     <FormControl>
                       <Input
@@ -72,7 +72,7 @@ export const GeographicData = () => {
                 control={form.control}
                 name="istatCode"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>Codice Istat</FormLabel>
                     <FormControl>
                       <Input
@@ -97,7 +97,7 @@ export const GeographicData = () => {
                 control={form.control}
                 name="county"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>Comune</FormLabel>
                     <FormControl>
                       <Input
@@ -120,7 +120,7 @@ export const GeographicData = () => {
                 control={form.control}
                 name="zipCode"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>Codice avviamento postale</FormLabel>
                     <FormControl>
                       <Input
@@ -143,7 +143,7 @@ export const GeographicData = () => {
                 control={form.control}
                 name="country"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem required={!isStepThree}>
                     <FormLabel>Paese</FormLabel>
                     <FormControl>
                       <Input

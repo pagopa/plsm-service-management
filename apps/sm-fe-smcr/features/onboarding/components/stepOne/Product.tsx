@@ -2,6 +2,7 @@ import { ProductOptions } from "../../types/productType";
 import { useStepOneContext } from "../../context/StepOneContext";
 import { useFormContext } from "../../context/FormContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RequiredMark } from "@/components/ui/required-mark";
 import {
   FormControl,
   FormField,
@@ -27,7 +28,7 @@ export const Product = ({ productOptionsToDisplay }: Props) => {
   return (
     <Card className="shadow-xl mb-12 rounded-none ">
       <CardHeader className="font-bold uppercase tracking-wider text-sm">
-        <CardTitle>Prodotto</CardTitle>
+        <CardTitle>Prodotto {!isStepThree && <RequiredMark />}</CardTitle>
       </CardHeader>
       <CardContent className="pb-6">
         <FormField

@@ -18,6 +18,7 @@ import { useFormContext } from "../context/FormContext";
 import { getStepTwoData } from "../utils/getStepData";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { RequiredFieldsNote } from "@/components/ui/required-mark";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -169,14 +170,10 @@ export default function StepTwo({ children, ...props }: Props) {
                   />
                 </div>
                 {!isStepThree && (
-                  <Button
-                    className="w-fit sm:w-32"
-                    type="submit"
-                    variant="outline"
-                  >
+                  <Button className="w-fit sm:w-32" type="submit">
                     {isPending ? (
                       <LoaderCircle
-                        className="ui:animate-spin"
+                        className="animate-spin"
                         size={16}
                         strokeWidth={2}
                         aria-hidden="true"
@@ -197,6 +194,7 @@ export default function StepTwo({ children, ...props }: Props) {
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-8 max-w-3xl mx-auto py-10 "
         >
+          {!isStepThree && <RequiredFieldsNote />}
           {!isStepThree && (
             <Button
               type="button"
@@ -232,7 +230,7 @@ export default function StepTwo({ children, ...props }: Props) {
                           name={`users.${index}.name`}
                           key={`users.${index}.name`}
                           render={({ field }) => (
-                            <FormItem>
+                            <FormItem required={!isStepThree}>
                               <FormLabel>Nome</FormLabel>
                               <FormControl>
                                 <Input
@@ -255,7 +253,7 @@ export default function StepTwo({ children, ...props }: Props) {
                           name={`users.${index}.surname`}
                           key={`users.${index}.surname`}
                           render={({ field }) => (
-                            <FormItem>
+                            <FormItem required={!isStepThree}>
                               <FormLabel>Cognome</FormLabel>
                               <FormControl>
                                 <Input
@@ -280,7 +278,7 @@ export default function StepTwo({ children, ...props }: Props) {
                           name={`users.${index}.email`}
                           key={`users.${index}.email`}
                           render={({ field }) => (
-                            <FormItem>
+                            <FormItem required={!isStepThree}>
                               <FormLabel>Email</FormLabel>
                               <FormControl>
                                 <Input
@@ -303,7 +301,7 @@ export default function StepTwo({ children, ...props }: Props) {
                           name={`users.${index}.role`}
                           key={`users.${index}.role`}
                           render={({ field }) => (
-                            <FormItem>
+                            <FormItem required={!isStepThree}>
                               <FormLabel>Ruolo</FormLabel>
                               <Select
                                 disabled={isStepThree}
@@ -341,7 +339,7 @@ export default function StepTwo({ children, ...props }: Props) {
                           name={`users.${index}.taxCode`}
                           key={`users.${index}.taxCode`}
                           render={({ field }) => (
-                            <FormItem>
+                            <FormItem required={!isStepThree}>
                               <FormLabel>Codice fiscale</FormLabel>
                               <FormControl>
                                 <Input

@@ -137,7 +137,7 @@ export function UploadFileSection() {
         <div className="flex gap-2">
           <Button
             type="submit"
-            className="w-full inline-flex items-center gap-2 px-4 py-2 bg-pagopa-primary text-white rounded-md hover:bg-pagopa-primary/80 disabled:opacity-50"
+            className="w-full"
             disabled={!file || uploading}
           >
             <UploadIcon className="size-4" />
