@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useLocalStorage } from "@uidotdev/usehooks";
+import { useIsClient, useLocalStorage } from "@uidotdev/usehooks";
 import { ArrowRightIcon, CornerDownLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,11 +15,7 @@ export default function SearchInstitution({
 }) {
   const [query, setQuery] = useState("");
   const router = useRouter();
-  const [history] = useLocalStorage<{
-    items: Array<{ id: string; name: string; taxCode: string }>;
-  }>(`${isPNPG ? "institution-history-pnpg" : "institution-history"}`, {
-    items: [],
-  });
+  const isClient = useIsClient();
 
   return (
     <div className="flex flex-col gap-4">
@@ -46,19 +42,31 @@ export default function SearchInstitution({
         </Button>
       </form>
 
-      {history.items.length > 0 && (
-        <div className="flex flex-col">
-          <p className="text-sm text-muted-foreground font-bold p-2">
-            Ricerche recenti
-          </p>
+      {isClient && <RecentSearches isPNPG={isPNPG} />}
+    </div>
+  );
+}
 
-          <div className="flex flex-col gap-0.5">
-            {history.items.map((item) => (
-              <HistoryItem key={item.id} {...item} isPNPG={isPNPG} />
-            ))}
-          </div>
-        </div>
-      )}
+function RecentSearches({ isPNPG }: { isPNPG: boolean }) {
+  const [history] = useLocalStorage<{
+    items: Array<{ id: string; name: string; taxCode: string }>;
+  }>(isPNPG ? "institution-history-pnpg" : "institution-history", {
+    items: [],
+  });
+
+  if (history.items.length === 0) return null;
+
+  return (
+    <div className="flex flex-col">
+      <p className="text-sm text-muted-foreground font-bold p-2">
+        Ricerche recenti
+      </p>
+
+      <div className="flex flex-col gap-0.5">
+        {history.items.map((item) => (
+          <HistoryItem key={item.id} {...item} isPNPG={isPNPG} />
+        ))}
+      </div>
     </div>
   );
 }

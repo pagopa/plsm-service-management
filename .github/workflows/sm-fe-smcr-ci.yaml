@@ -74,3 +74,19 @@ jobs:
 
       - name: Build app with Turbo
         run: yarn turbo build --filter=sm-fe-smcr
+
+      - name: Install Chromium headless shell and system dependencies
+        run: yarn workspace sm-fe-smcr playwright install --with-deps --only-shell chromium
+
+      - name: Run Playwright E2E tests
+        id: e2e
+        timeout-minutes: 10
+        run: yarn workspace sm-fe-smcr test:e2e --project=chromium --workers=1 --forbid-only
+
+      - name: Upload Playwright report
+        if: ${{ failure() && steps.e2e.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sm-fe-smcr-playwright-report
+          path: apps/sm-fe-smcr/playwright-report/
+          retention-days: 7

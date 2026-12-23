@@ -1,15 +1,7 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
 import { cache } from "react";
-import { getDb } from "@/db";
-import {
-  memberTeams,
-  members,
-  permissions,
-  teamPermissions,
-  teams,
-} from "@/db/schema";
+import { getMemberPermissionCodes } from "@/lib/auth/access-data";
 import type {
   DashboardNavigationItem,
   DashboardNavigationSection,
@@ -27,27 +19,7 @@ export const getCurrentPermissionCodes = cache(
         return new Set();
       }
 
-      const db = getDb();
-      const permissionRows = await db
-        .selectDistinct({ code: permissions.code })
-        .from(members)
-        .innerJoin(memberTeams, eq(members.id, memberTeams.memberId))
-        .innerJoin(teams, eq(memberTeams.teamId, teams.id))
-        .innerJoin(teamPermissions, eq(teams.id, teamPermissions.teamId))
-        .innerJoin(
-          permissions,
-          eq(teamPermissions.permissionId, permissions.id),
-        )
-        .where(
-          and(
-            eq(members.id, Number(currentUser.user.id)),
-            eq(members.status, "active"),
-            eq(teams.status, "active"),
-            eq(permissions.status, "active"),
-          ),
-        );
-
-      return new Set(permissionRows.map((permission) => permission.code));
+      return await getMemberPermissionCodes(Number(currentUser.user.id));
     } catch (error) {
       logServerError(error, "getCurrentPermissionCodes - database error");
       throw error;
