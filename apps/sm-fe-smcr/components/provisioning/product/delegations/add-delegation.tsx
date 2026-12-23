@@ -274,7 +274,7 @@ export default function AddDelegation({
 
             <Field orientation="horizontal" className="justify-end">
               <DialogClose asChild>
-                <Button size="sm" variant="ghost" type="button">
+                <Button size="sm" variant="destructive" type="button">
                   Annulla
                 </Button>
               </DialogClose>

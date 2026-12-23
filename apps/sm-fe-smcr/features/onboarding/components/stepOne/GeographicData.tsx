@@ -28,7 +28,7 @@ export const GeographicData = () => {
                 name="registeredOffice"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Sede legale</FormLabel>
+                    <FormLabel required={!isStepThree}>Sede legale</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -51,7 +51,7 @@ export const GeographicData = () => {
                 name="city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Città</FormLabel>
+                    <FormLabel required={!isStepThree}>Città</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -73,7 +73,7 @@ export const GeographicData = () => {
                 name="istatCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Codice Istat</FormLabel>
+                    <FormLabel required={!isStepThree}>Codice Istat</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -98,7 +98,7 @@ export const GeographicData = () => {
                 name="county"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Comune</FormLabel>
+                    <FormLabel required={!isStepThree}>Comune</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -121,7 +121,9 @@ export const GeographicData = () => {
                 name="zipCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Codice avviamento postale</FormLabel>
+                    <FormLabel required={!isStepThree}>
+                      Codice avviamento postale
+                    </FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -144,7 +146,7 @@ export const GeographicData = () => {
                 name="country"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Paese</FormLabel>
+                    <FormLabel required={!isStepThree}>Paese</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"

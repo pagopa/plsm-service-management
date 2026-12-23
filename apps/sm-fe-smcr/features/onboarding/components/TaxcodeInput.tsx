@@ -167,7 +167,6 @@ export const TaxcodeInput = ({
                   <Button
                     className="w-fit sm:w-32"
                     disabled={isStepThree}
-                    variant="outline"
                     type="submit"
                     aria-label={
                       isPending ? "Ricerca in corso..." : "Cerca ente"
@@ -175,7 +174,7 @@ export const TaxcodeInput = ({
                   >
                     {isPending ? (
                       <LoaderCircle
-                        className="ui:animate-spin mr-2"
+                        className="animate-spin"
                         size={16}
                         strokeWidth={2}
                         aria-hidden="true"

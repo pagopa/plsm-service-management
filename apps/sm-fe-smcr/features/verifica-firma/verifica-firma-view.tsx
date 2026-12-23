@@ -389,7 +389,7 @@ function UploadStage({
         type="button"
         disabled={!file || pending}
         onClick={onVerify}
-        className="mt-1 min-w-[200px] bg-teal-600 px-6 hover:bg-teal-700"
+        className="mt-1 min-w-[200px] px-6"
       >
         {pending ? (
           <>

@@ -160,7 +160,7 @@ export function EditTeamDialog({
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline" disabled={isSubmitting}>
+              <Button type="button" variant="destructive" disabled={isSubmitting}>
                 Annulla
               </Button>
             </DialogClose>

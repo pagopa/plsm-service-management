@@ -20,12 +20,12 @@ export default function StepOneTwoControls({
   resetProductOptions,
   isVerifying = false,
 }: Props) {
-  const { isFirstStep, isStepThree, prevStep } = useFormContext();
+  const { isFirstStep, prevStep } = useFormContext();
   return (
     <div className="flex justify-between pt-8">
       <div className="flex gap-4">
         <Button
-          variant={isStepThree ? "default" : "outline"}
+          variant="destructive"
           className="hover: cursor-pointer w-fit sm:w-32"
           type="button"
           onClick={() => {
@@ -60,7 +60,6 @@ export default function StepOneTwoControls({
         </Button>
         <Button
           name="next"
-          variant={form.formState.isValid && !isVerifying ? "pagopaprimary" : "outline"}
           type="submit"
           disabled={isVerifying}
           className="w-fit sm:w-32"

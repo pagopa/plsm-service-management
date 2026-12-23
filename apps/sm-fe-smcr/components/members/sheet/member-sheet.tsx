@@ -175,7 +175,7 @@ export function MemberSheet({ children, member }: Props) {
 
           <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center">
             <SheetClose asChild>
-              <Button variant="outline" disabled={isDeletePending}>
+              <Button variant="destructive" disabled={isDeletePending}>
                 Annulla
               </Button>
             </SheetClose>
@@ -208,7 +208,7 @@ export function MemberSheet({ children, member }: Props) {
             <AlertDialogCancel asChild>
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 disabled={isDeletePending}
               >
                 Annulla

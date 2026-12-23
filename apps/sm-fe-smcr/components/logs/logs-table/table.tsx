@@ -166,7 +166,7 @@ export function LogsTable({ data, filtered, onReset, onInspect }: Props) {
             </p>
             {filtered ? (
               <Button
-                variant="outline"
+                variant="destructive"
                 size="sm"
                 className="mt-3"
                 onClick={onReset}

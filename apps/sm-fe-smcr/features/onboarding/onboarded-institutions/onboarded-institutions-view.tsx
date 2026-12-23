@@ -181,7 +181,7 @@ export function OnboardedInstitutionsView({ rows, initialFilters }: Props) {
               {hasFilters && (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="destructive"
                   onClick={() => {
                     setFrom("");
                     setTo("");

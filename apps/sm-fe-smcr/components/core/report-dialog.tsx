@@ -106,7 +106,7 @@ export default function ReportDialog() {
             </div>
 
             <div className="inline-flex gap-2 items-center justify-end w-full">
-              <Button size="sm" variant="secondary" type="reset" asChild>
+              <Button size="sm" variant="destructive" type="reset" asChild>
                 <DialogClose>Annulla</DialogClose>
               </Button>
 

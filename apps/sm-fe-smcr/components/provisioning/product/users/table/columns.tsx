@@ -325,7 +325,7 @@ function EditEmailDialogContent({
           <DialogClose asChild>
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               className="flex-1"
               disabled={isPending}
             >
@@ -485,7 +485,7 @@ function UserStatusDialogContent({
           <DialogClose asChild>
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               className="flex-1"
               disabled={isPending}
             >
@@ -495,6 +495,7 @@ function UserStatusDialogContent({
 
           <Button
             type="submit"
+            variant="destructive"
             className="flex-1"
             disabled={inputValue !== "CONFIRM" || isPending}
           >

@@ -5,7 +5,7 @@ export function EnableProductIdHeader() {
   return (
     <>
       {stepFourData.productId && (
-        <div className="font-bold text-white text-center">Id</div>
+        <div className="font-bold text-foreground text-center">Id</div>
       )}
     </>
   );

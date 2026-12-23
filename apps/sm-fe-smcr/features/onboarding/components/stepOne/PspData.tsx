@@ -34,7 +34,9 @@ export const PspData = () => {
             name="businessRegisterNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>businessRegisterNumber</FormLabel>
+                <FormLabel required={!isStepThree}>
+                  businessRegisterNumber
+                </FormLabel>
                 <FormControl>
                   <Input
                     className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -57,7 +59,7 @@ export const PspData = () => {
                 name="abiCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>abiCode</FormLabel>
+                    <FormLabel required={!isStepThree}>abiCode</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -80,7 +82,7 @@ export const PspData = () => {
                 name="pec"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>pec</FormLabel>
+                    <FormLabel required={!isStepThree}>pec</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -103,7 +105,7 @@ export const PspData = () => {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>email</FormLabel>
+                    <FormLabel required={!isStepThree}>email</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -128,7 +130,7 @@ export const PspData = () => {
                 name="address"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>address</FormLabel>
+                    <FormLabel required={!isStepThree}>address</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -151,7 +153,9 @@ export const PspData = () => {
                 name="legalRegisterNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>legalRegisterNumber</FormLabel>
+                    <FormLabel required={!isStepThree}>
+                      legalRegisterNumber
+                    </FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -176,7 +180,9 @@ export const PspData = () => {
                 name="legalRegisterName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>legalRegisterName</FormLabel>
+                    <FormLabel required={!isStepThree}>
+                      legalRegisterName
+                    </FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -236,7 +242,7 @@ export const PspData = () => {
                 name="code"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>code</FormLabel>
+                    <FormLabel required={!isStepThree}>code</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -259,7 +265,7 @@ export const PspData = () => {
                 name="desc"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>desc</FormLabel>
+                    <FormLabel required={!isStepThree}>desc</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"

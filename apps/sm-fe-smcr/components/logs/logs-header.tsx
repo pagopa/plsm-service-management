@@ -158,7 +158,7 @@ export function LogsHeader({ filters, onChange, onReset, children }: Props) {
               }
             />
           ))}
-          <Button variant="ghost" size="sm" onClick={onReset}>
+          <Button variant="destructive" size="sm" onClick={onReset}>
             Azzera filtri
           </Button>
         </div>

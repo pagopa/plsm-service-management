@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 export const ProductData = () => {
   const { form } = useStepOneContext();
   const { isStepThree } = useFormContext();
+  const productId = form.watch("productId");
 
   return (
     <Card className="shadow-xl rounded-none">
@@ -38,7 +39,7 @@ export const ProductData = () => {
                 name="origin"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Origin</FormLabel>
+                    <FormLabel required={!isStepThree}>Origin</FormLabel>
                     <Select
                       disabled={isStepThree}
                       key={field.value}
@@ -74,7 +75,7 @@ export const ProductData = () => {
                 name="originId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>OriginId</FormLabel>
+                    <FormLabel required={!isStepThree}>OriginId</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -96,7 +97,11 @@ export const ProductData = () => {
                 name="recipientCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Codice SDI</FormLabel>
+                    <FormLabel
+                      required={!isStepThree && productId !== "prod-interop"}
+                    >
+                      Codice SDI
+                    </FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"

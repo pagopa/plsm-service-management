@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RequiredMark } from "@/components/ui/required-mark";
 import {
   Select,
   SelectContent,
@@ -423,7 +424,7 @@ export function AggregatorFormSheet({ open, onOpenChange, aggregator }: Props) {
             <SheetFooter className="flex-row justify-end border-t">
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 disabled={isSubmitting}
                 onClick={() => onOpenChange(false)}
               >
@@ -460,14 +461,6 @@ function FormSection({
       <h3 className="text-sm font-semibold">{title}</h3>
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
     </section>
-  );
-}
-
-function RequiredMark() {
-  return (
-    <span aria-hidden="true" className="text-destructive">
-      *
-    </span>
   );
 }
 

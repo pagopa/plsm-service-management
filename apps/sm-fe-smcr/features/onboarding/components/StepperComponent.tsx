@@ -2,27 +2,23 @@ import {
   Stepper,
   StepperIndicator,
   StepperItem,
-  StepperSeparator,
-  StepperTrigger,
+  StepperTitle,
 } from "@/components/ui/stepper";
 import { useFormContext } from "../context/FormContext";
+import { onboardingStepLabels } from "../utils/constants";
 
 export default function StepperComponent() {
-  const { currentStep, handleStepChange, steps } = useFormContext();
+  const { currentStep, steps } = useFormContext();
   return (
-    <div className="mx-auto max-w-xl my-8 text-center">
-      <Stepper value={currentStep} onValueChange={handleStepChange}>
+    <div className="mx-auto max-w-xl my-8">
+      <Stepper value={currentStep} aria-label="Passaggi dell'onboarding">
         {steps.map((step) => (
-          <StepperItem key={step} step={step} className="not-last:flex-1">
-            <StepperTrigger asChild>
-              <StepperIndicator />
-            </StepperTrigger>
-            {step < steps.length && <StepperSeparator />}
+          <StepperItem key={step} step={step}>
+            <StepperIndicator />
+            <StepperTitle>{onboardingStepLabels[step]}</StepperTitle>
           </StepperItem>
         ))}
       </Stepper>
-
-      <div className="flex justify-center space-x-4"></div>
     </div>
   );
 }

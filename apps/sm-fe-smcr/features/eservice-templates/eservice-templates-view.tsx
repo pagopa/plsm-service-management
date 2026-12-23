@@ -289,7 +289,7 @@ export function EserviceTemplatesView({ rows }: Props) {
               {hasFilters && (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="destructive"
                   size="sm"
                   onClick={clearFilters}
                 >

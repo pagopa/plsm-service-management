@@ -106,7 +106,9 @@ export const PersonalData = ({
                 name="businessName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Ragione sociale</FormLabel>
+                    <FormLabel required={!isStepThree}>
+                      Ragione sociale
+                    </FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -129,7 +131,9 @@ export const PersonalData = ({
                 name="vatNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Partita iva</FormLabel>
+                    <FormLabel required={!isStepThree && !isPIVANull}>
+                      Partita iva
+                    </FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -155,7 +159,7 @@ export const PersonalData = ({
                 name="digitalAddress"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>PEC</FormLabel>
+                    <FormLabel required={!isStepThree}>PEC</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -178,7 +182,11 @@ export const PersonalData = ({
                 name="supportEmail"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email di supporto</FormLabel>
+                    <FormLabel
+                      required={!isStepThree && productId === "prod-io-sign"}
+                    >
+                      Email di supporto
+                    </FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -202,7 +210,7 @@ export const PersonalData = ({
                 name="institutionType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tipologia</FormLabel>
+                    <FormLabel required={!isStepThree}>Tipologia</FormLabel>
                     <Select
                       disabled={isStepThree}
                       key={field.value}
@@ -272,7 +280,9 @@ export const PersonalData = ({
                     name="subunitType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Tipologia Subunit</FormLabel>
+                        <FormLabel required={!isStepThree}>
+                          Tipologia Subunit
+                        </FormLabel>
                         <FormControl>
                           <Input
                             className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -295,7 +305,9 @@ export const PersonalData = ({
                     name="taxcode"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Codice fiscale</FormLabel>
+                        <FormLabel required={!isStepThree}>
+                          Codice fiscale
+                        </FormLabel>
                         <FormControl>
                           <Input
                             className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"

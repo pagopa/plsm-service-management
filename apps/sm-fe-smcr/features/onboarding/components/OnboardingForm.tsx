@@ -99,7 +99,7 @@ export default function OnBoardingForm() {
   }
 
   return (
-    <div className="container flex flex-col py-8  max-w-3xl mx-auto bg-[#f5f5f5] ">
+    <div className="container flex flex-col py-8 max-w-3xl mx-auto">
       <div>
         <h1 className="text-4xl text-center font-bold mb-12">Onboarding</h1>
         <div className="mx-0.5 xl:mx-0">{renderStep()}</div>

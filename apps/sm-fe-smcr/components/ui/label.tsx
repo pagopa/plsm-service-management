@@ -4,11 +4,16 @@ import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 
 import { cn } from "@/lib/utils"
+import { RequiredMark } from "@/components/ui/required-mark"
 
 function Label({
   className,
+  children,
+  required = false,
   ...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+}: React.ComponentProps<typeof LabelPrimitive.Root> & {
+  required?: boolean
+}) {
   return (
     <LabelPrimitive.Root
       data-slot="label"
@@ -17,7 +22,10 @@ function Label({
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      {required && <RequiredMark />}
+    </LabelPrimitive.Root>
   )
 }
 

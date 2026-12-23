@@ -5,7 +5,9 @@ export function EnableSubunitCodeHeader() {
   return (
     <>
       {(stepFourData.subunitCode || formData.subunitCode) && (
-        <div className="font-bold text-white text-center">Codice Univoco</div>
+        <div className="font-bold text-foreground text-center">
+          Codice Univoco
+        </div>
       )}
     </>
   );

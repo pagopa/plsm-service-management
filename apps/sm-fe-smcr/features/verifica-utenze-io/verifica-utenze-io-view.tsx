@@ -527,12 +527,7 @@ function ServiceCard({ cf }: { cf: string }) {
                 aria-label="Identificativo servizio"
               />
             </div>
-            <Button
-              type="button"
-              disabled={pending}
-              onClick={() => lookup()}
-              className="bg-teal-600 hover:bg-teal-700"
-            >
+            <Button type="button" disabled={pending} onClick={() => lookup()}>
               {pending ? (
                 <>
                   <Spinner className="size-4" />
@@ -672,11 +667,7 @@ function SearchStage({
           className="min-w-0 flex-1 bg-transparent font-mono text-[17px] font-semibold uppercase tracking-wider outline-none placeholder:font-sans placeholder:font-semibold placeholder:normal-case placeholder:tracking-normal"
           aria-label="Codice fiscale"
         />
-        <Button
-          type="button"
-          onClick={() => submit()}
-          className="bg-teal-600 px-5 hover:bg-teal-700"
-        >
+        <Button type="button" onClick={() => submit()} className="px-5">
           Verifica
         </Button>
       </div>

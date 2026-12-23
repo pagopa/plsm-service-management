@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RequiredMark } from "@/components/ui/required-mark";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "./date-picker";
 import {
@@ -83,6 +84,9 @@ export default function SlackForm() {
 
   return (
     <form action={action} className="flex flex-col gap-4 w-full">
+      <p className="text-muted-foreground text-xs">
+        I campi contrassegnati con <RequiredMark /> sono obbligatori.
+      </p>
       <div className="space-y-2">
         <Label htmlFor="name">Nome</Label>
         <Input
@@ -151,7 +155,9 @@ export default function SlackForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="members">Link</Label>
+        <Label htmlFor="link" required>
+          Link
+        </Label>
         <Input
           id="link"
           name="link"
