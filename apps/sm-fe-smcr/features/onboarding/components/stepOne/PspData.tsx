@@ -33,10 +33,8 @@ export const PspData = () => {
             control={form.control}
             name="businessRegisterNumber"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel required={!isStepThree}>
-                  businessRegisterNumber
-                </FormLabel>
+              <FormItem required={!isStepThree}>
+                <FormLabel>businessRegisterNumber</FormLabel>
                 <FormControl>
                   <Input
                     className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -58,8 +56,8 @@ export const PspData = () => {
                 control={form.control}
                 name="abiCode"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>abiCode</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>abiCode</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -81,8 +79,8 @@ export const PspData = () => {
                 control={form.control}
                 name="pec"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>pec</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>pec</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -104,8 +102,8 @@ export const PspData = () => {
                 control={form.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>email</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>email</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -129,8 +127,8 @@ export const PspData = () => {
                 control={form.control}
                 name="address"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>address</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>address</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -152,10 +150,8 @@ export const PspData = () => {
                 control={form.control}
                 name="legalRegisterNumber"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>
-                      legalRegisterNumber
-                    </FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>legalRegisterNumber</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -179,10 +175,8 @@ export const PspData = () => {
                 control={form.control}
                 name="legalRegisterName"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>
-                      legalRegisterName
-                    </FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>legalRegisterName</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -241,8 +235,8 @@ export const PspData = () => {
                 control={form.control}
                 name="code"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>code</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>code</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -264,8 +258,8 @@ export const PspData = () => {
                 control={form.control}
                 name="desc"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>desc</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>desc</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"

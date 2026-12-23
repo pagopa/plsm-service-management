@@ -105,10 +105,8 @@ export const PersonalData = ({
                 control={form.control}
                 name="businessName"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>
-                      Ragione sociale
-                    </FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>Ragione sociale</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -130,10 +128,8 @@ export const PersonalData = ({
                 control={form.control}
                 name="vatNumber"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree && !isPIVANull}>
-                      Partita iva
-                    </FormLabel>
+                  <FormItem required={!isStepThree && !isPIVANull}>
+                    <FormLabel>Partita iva</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -158,8 +154,8 @@ export const PersonalData = ({
                 control={form.control}
                 name="digitalAddress"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>PEC</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>PEC</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -181,12 +177,10 @@ export const PersonalData = ({
                 control={form.control}
                 name="supportEmail"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel
-                      required={!isStepThree && productId === "prod-io-sign"}
-                    >
-                      Email di supporto
-                    </FormLabel>
+                  <FormItem
+                    required={!isStepThree && productId === "prod-io-sign"}
+                  >
+                    <FormLabel>Email di supporto</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -209,8 +203,8 @@ export const PersonalData = ({
                 control={form.control}
                 name="institutionType"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>Tipologia</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>Tipologia</FormLabel>
                     <Select
                       disabled={isStepThree}
                       key={field.value}
@@ -279,10 +273,8 @@ export const PersonalData = ({
                     control={form.control}
                     name="subunitType"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel required={!isStepThree}>
-                          Tipologia Subunit
-                        </FormLabel>
+                      <FormItem required={!isStepThree}>
+                        <FormLabel>Tipologia Subunit</FormLabel>
                         <FormControl>
                           <Input
                             className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -304,10 +296,8 @@ export const PersonalData = ({
                     control={form.control}
                     name="taxcode"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel required={!isStepThree}>
-                          Codice fiscale
-                        </FormLabel>
+                      <FormItem required={!isStepThree}>
+                        <FormLabel>Codice fiscale</FormLabel>
                         <FormControl>
                           <Input
                             className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"

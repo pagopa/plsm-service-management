@@ -38,8 +38,8 @@ export const ProductData = () => {
                 control={form.control}
                 name="origin"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>Origin</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>Origin</FormLabel>
                     <Select
                       disabled={isStepThree}
                       key={field.value}
@@ -74,8 +74,8 @@ export const ProductData = () => {
                 control={form.control}
                 name="originId"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required={!isStepThree}>OriginId</FormLabel>
+                  <FormItem required={!isStepThree}>
+                    <FormLabel>OriginId</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"
@@ -96,12 +96,10 @@ export const ProductData = () => {
                 control={form.control}
                 name="recipientCode"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel
-                      required={!isStepThree && productId !== "prod-interop"}
-                    >
-                      Codice SDI
-                    </FormLabel>
+                  <FormItem
+                    required={!isStepThree && productId !== "prod-interop"}
+                  >
+                    <FormLabel>Codice SDI</FormLabel>
                     <FormControl>
                       <Input
                         className="disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500 disabled:shadow-none"

@@ -23,7 +23,10 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RequiredMark } from "@/components/ui/required-mark";
+import {
+  RequiredFieldsNote,
+  RequiredMark,
+} from "@/components/ui/required-mark";
 import {
   Select,
   SelectContent,
@@ -230,9 +233,7 @@ export function AggregatorFormSheet({ open, onOpenChange, aggregator }: Props) {
             className="flex min-h-0 flex-1 flex-col"
           >
             <div className="flex-1 space-y-6 overflow-y-auto p-4">
-              <p className="text-muted-foreground text-xs">
-                I campi contrassegnati con <RequiredMark /> sono obbligatori.
-              </p>
+              <RequiredFieldsNote />
 
               <FormSection title="Anagrafica">
                 {aggregator && (

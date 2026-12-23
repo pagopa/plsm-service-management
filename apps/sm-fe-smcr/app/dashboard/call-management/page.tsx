@@ -80,6 +80,7 @@ export default function Page() {
               </Label>
               <Input
                 id="taxCode"
+                aria-required
                 value={taxCode}
                 onChange={(e) => setTaxCode(e.target.value)}
                 placeholder="Inserisci codice fiscale..."

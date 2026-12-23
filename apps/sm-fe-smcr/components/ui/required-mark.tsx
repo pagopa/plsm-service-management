@@ -13,4 +13,20 @@ function RequiredMark({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-export { RequiredMark };
+function RequiredFieldsNote({
+  className,
+  ...props
+}: React.ComponentProps<"p">) {
+  return (
+    <p
+      data-slot="required-fields-note"
+      className={cn("text-muted-foreground text-xs", className)}
+      {...props}
+    >
+      I campi contrassegnati con <RequiredMark />
+      <span className="sr-only">asterisco</span> sono obbligatori.
+    </p>
+  );
+}
+
+export { RequiredFieldsNote, RequiredMark };

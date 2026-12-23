@@ -53,7 +53,7 @@ import { OnboardingStatusTable } from "./OnboardingStatusTable";
 import { useFormContext } from "../context/FormContext";
 import { getStepOneData } from "../utils/getStepData";
 import { Form } from "@/components/ui/form";
-import { RequiredMark } from "@/components/ui/required-mark";
+import { RequiredFieldsNote } from "@/components/ui/required-mark";
 
 type Props = {
   style?: React.CSSProperties;
@@ -442,11 +442,7 @@ function StepOne({ children, ...props }: Props) {
                 subunitCode={formData.subunitCode}
               />
             )}
-            {!isStepThree && (
-              <p className="text-muted-foreground text-xs">
-                I campi contrassegnati con <RequiredMark /> sono obbligatori.
-              </p>
-            )}
+            {!isStepThree && <RequiredFieldsNote />}
             {!isStepThree && (
               <Product productOptionsToDisplay={productOptionsToDisplay} />
             )}
